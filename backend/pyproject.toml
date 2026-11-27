@@ -1,0 +1,33 @@
+[project]
+name = "flag-health-agent-backend"
+version = "0.1.0"
+description = "Toggle Wars Track 02 - Flag Health Agent FastAPI backend"
+requires-python = "~=3.13.0"
+dependencies = [
+    "fastapi[standard]>=0.115.0",
+    "pydantic>=2.10.0",
+    "python-dotenv>=1.0.1",
+    "httpx>=0.28.0",
+    "flagsmith>=6.3.0",
+    "google-genai>=1.0.0",
+    "groq>=0.12.0",
+    "mistralai>=1.0.0",
+    "openai>=1.60.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "respx>=0.22.0",
+    "ruff>=0.8.0",
+]
+
+[tool.vercel]
+entrypoint = "main:app"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
