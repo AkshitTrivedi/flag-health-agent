@@ -80,16 +80,19 @@ async def main() -> None:
         last_err = ""
         for prompt, expected_tool in BENCHMARK_CASES:
             try:
-                res = await default_provider_caller(
-                    cfg,
-                    [
-                        {
-                            "role": "system",
-                            "content": "You are Flag Health Agent. Select the single best tool for the user's request.",
-                        },
-                        {"role": "user", "content": prompt},
-                    ],
-                    BENCHMARK_TOOLS,
+                res = await asyncio.wait_for(
+                    default_provider_caller(
+                        cfg,
+                        [
+                            {
+                                "role": "system",
+                                "content": "You are Flag Health Agent. Select the single best tool for the user's request.",
+                            },
+                            {"role": "user", "content": prompt},
+                        ],
+                        BENCHMARK_TOOLS,
+                    ),
+                    timeout=15.0,
                 )
                 latencies.append(res.latency_ms)
                 if res.tool_name == expected_tool:
@@ -97,13 +100,15 @@ async def main() -> None:
                 else:
                     last_err = f"picked {res.tool_name!r} instead of {expected_tool!r}"
             except Exception as exc:  # noqa: BLE001
-                last_err = str(exc).splitlines()[0][:60]
+                msg = (str(exc).strip() or type(exc).__name__).splitlines()[0]
+                last_err = msg[:60]
 
         avg_ms = f"{sum(latencies)/len(latencies):.0f}" if latencies else "-"
         status = "PASS" if passed == len(BENCHMARK_CASES) else (last_err or "PARTIAL")
         print(
             f"{cfg.provider:<14} {cfg.model:<42} {passed}/{len(BENCHMARK_CASES):<5} "
-            f"{avg_ms:<9} {status}"
+            f"{avg_ms:<9} {status}",
+            flush=True,
         )
 
 

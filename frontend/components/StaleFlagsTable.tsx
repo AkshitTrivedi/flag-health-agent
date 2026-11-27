@@ -1,0 +1,186 @@
+import { ExternalLink, Info, Shield, Trash2 } from "lucide-react";
+import { LLMMetaBadges } from "@/components/FindingsCard";
+import { FormattedProse } from "@/lib/formatText";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import type {
+  ApprovalRecord,
+  LLMMeta,
+  ProposedAction,
+  SourceMode,
+  StaleFlagStatus,
+  StaleFlagsReport,
+} from "@/lib/types";
+
+const STATUS_VARIANT: Record<StaleFlagStatus, "warning" | "blocker" | "info" | "ok"> = {
+  STALE_100_PCT: "warning",
+  DEAD_UNREFERENCED: "blocker",
+  ACTIVE_EXPERIMENT: "info",
+  HEALTHY: "ok",
+};
+
+interface StaleFlagsTableProps {
+  report: StaleFlagsReport;
+  explanation?: string;
+  llmMeta?: LLMMeta;
+  sourceMode?: SourceMode;
+  approvalsById?: Record<string, ApprovalRecord>;
+  onSelectAction: (action: ProposedAction, approval?: ApprovalRecord) => void;
+}
+
+export function StaleFlagsTable({
+  report,
+  explanation,
+  llmMeta,
+  sourceMode,
+  approvalsById = {},
+  onSelectAction,
+}: StaleFlagsTableProps) {
+  return (
+    <Card className="border-zinc-700/80">
+      <CardHeader className="border-b border-zinc-700/80">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <Trash2 className="h-4 w-4 text-indigo-300" />
+            <CardTitle className="text-white">Stale Flag Inventory</CardTitle>
+            {sourceMode && (
+              <Badge variant={sourceMode === "flagsmith_live" ? "ok" : "neutral"}>
+                {sourceMode === "flagsmith_live" ? "Flagsmith Live" : "Fixture Replay"}
+              </Badge>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge variant="neutral">{report.total_flags} Total</Badge>
+            <Badge variant="warning">{report.stale_count} Stale 100%</Badge>
+            <Badge variant="blocker">{report.dead_count} Dead</Badge>
+            <Badge variant="info">{report.protected_count} Protected</Badge>
+            <Badge variant="ok">{report.healthy_count} Healthy</Badge>
+          </div>
+        </div>
+      </CardHeader>
+
+      <CardContent className="flex flex-col gap-4 pt-5">
+        {(explanation || llmMeta) && (
+          <div className="rounded-lg border border-zinc-700/80 bg-zinc-950/75 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-zinc-300">
+                <Info className="h-3.5 w-3.5 text-indigo-300" />
+                Cleanup Assessment
+              </span>
+              <LLMMetaBadges meta={llmMeta} />
+            </div>
+            {explanation && (
+              <FormattedProse
+                text={explanation}
+                className="mt-2 text-sm leading-relaxed text-zinc-200"
+              />
+            )}
+          </div>
+        )}
+
+        <div className="overflow-x-auto rounded-lg border border-zinc-700/80">
+          <table className="w-full table-auto border-collapse text-left text-sm">
+            <thead>
+              <tr className="border-b border-zinc-700/80 bg-zinc-950 text-xs font-semibold uppercase tracking-wider text-zinc-300">
+                <th className="px-3 py-3">Flag</th>
+                <th className="px-3 py-3">Status</th>
+                <th className="px-3 py-3">Age</th>
+                <th className="px-3 py-3">Rollout</th>
+                <th className="px-3 py-3">Code Refs</th>
+                <th className="px-3 py-3 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-zinc-700/80 bg-zinc-950/40">
+              {report.items.map((item) => {
+                const isProtected = item.status === "ACTIVE_EXPERIMENT";
+                const action = !isProtected ? item.proposed_action : null;
+                const approvalRecord = action
+                  ? approvalsById[action.action_id]
+                  : undefined;
+                const isApplied = approvalRecord?.status === "approved_applied";
+                const hasRecordedStatus =
+                  approvalRecord && approvalRecord.status !== "pending";
+
+                return (
+                  <tr key={item.flag_name} className="align-top hover:bg-zinc-900/50">
+                    <td className="max-w-[240px] px-3 py-3.5">
+                      <div className="break-all font-mono text-xs font-semibold text-white">
+                        {item.flag_name}
+                      </div>
+                      <p className="mt-1 text-xs text-zinc-300">{item.reason}</p>
+                      <a
+                        href={item.doc_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-1 inline-flex items-center gap-1 text-xs text-indigo-300 underline-offset-4 hover:text-indigo-200 hover:underline"
+                      >
+                        Flagsmith Docs
+                        <ExternalLink className="h-3 w-3" />
+                      </a>
+                    </td>
+                    <td className="px-3 py-3.5 whitespace-nowrap">
+                      <Badge variant={STATUS_VARIANT[item.status]}>{item.status}</Badge>
+                    </td>
+                    <td className="px-3 py-3.5 font-mono text-xs text-zinc-200 whitespace-nowrap">
+                      {item.age_days}d
+                    </td>
+                    <td className="px-3 py-3.5 font-mono text-xs text-zinc-200 whitespace-nowrap">
+                      {item.rollout_percentage}%
+                    </td>
+                    <td className="max-w-[180px] px-3 py-3.5">
+                      <div className="font-mono text-xs text-zinc-200 whitespace-nowrap">
+                        {item.code_refs.length}{" "}
+                        {item.code_refs.length === 1 ? "ref" : "refs"}
+                      </div>
+                      {item.code_refs.length > 0 && (
+                        <div className="mt-1 flex flex-col gap-1">
+                          {item.code_refs.slice(0, 2).map((ref) => (
+                            <code
+                              key={ref}
+                              className="break-all rounded border border-zinc-700/80 bg-zinc-900 px-1.5 py-0.5 font-mono text-[11px] text-zinc-300"
+                            >
+                              {ref}
+                            </code>
+                          ))}
+                        </div>
+                      )}
+                    </td>
+                    <td className="px-3 py-3.5 text-right whitespace-nowrap">
+                      {isProtected ? (
+                        <Badge variant="info">
+                          <Shield className="h-3 w-3" />
+                          Protected
+                        </Badge>
+                      ) : action ? (
+                        <div className="inline-flex flex-col items-end gap-1.5">
+                          <Button
+                            type="button"
+                            variant="approve"
+                            size="sm"
+                            disabled={isApplied}
+                            onClick={() => onSelectAction(action, approvalRecord)}
+                          >
+                            Approve
+                          </Button>
+                          {hasRecordedStatus && (
+                            <Badge variant={isApplied ? "ok" : "info"}>
+                              {approvalRecord.status}
+                            </Badge>
+                          )}
+                        </div>
+                      ) : (
+                        <span className="text-xs text-zinc-400">No action</span>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}

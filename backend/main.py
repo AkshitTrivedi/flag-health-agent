@@ -9,6 +9,9 @@ from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from agent.llm import LLMRouter
+from api_routes import router as api_router
+
 load_dotenv()
 
 LLM_KEY_NAMES = (
@@ -34,14 +37,18 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+app.include_router(api_router)
 
 
 def _health_payload() -> dict[str, object]:
     configured_llms = [k for k in LLM_KEY_NAMES if bool(os.getenv(k, "").strip())]
+    providers = LLMRouter.discover_providers()
+    primary = providers[0] if providers else None
     return {
         "status": "ok",
         "service": "flag-health-agent",
         "python_version": f"{sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}",
+        "primary_llm": f"{primary.provider}/{primary.model}" if primary else "deterministic-fallback",
         "dependencies": {
             "flagsmith_configured": bool(os.getenv("FLAGSMITH_API_TOKEN", "").strip()),
             "llm_configured": bool(configured_llms),

@@ -1,0 +1,30 @@
+{
+  "id": 101,
+  "name": "signup-button-test",
+  "feature_name": "signup_cta_copy",
+  "hypothesis": "improve signups",
+  "status": "draft",
+  "metrics": [
+    {
+      "id": 1,
+      "name": "Signup Completed",
+      "event_name": "signup_completed",
+      "aggregation": "occurrence",
+      "direction": "increase"
+    }
+  ],
+  "multivariate_options": [
+    {
+      "id": 11,
+      "value": "Get started",
+      "default_percentage_allocation": 50.0,
+      "key": "control"
+    },
+    {
+      "id": 12,
+      "value": "Start free trial",
+      "default_percentage_allocation": 50.0,
+      "key": "trial_copy"
+    }
+  ]
+}

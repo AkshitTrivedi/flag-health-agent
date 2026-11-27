@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 import os
 import re
@@ -38,18 +39,18 @@ PROVIDER_SPECS: dict[str, ProviderSpec] = {
     "gemini": ProviderSpec(
         provider="gemini",
         env_var="GEMINI_API_KEY",
-        default_model="gemini-2.5-flash",
+        default_model="gemini-3.1-flash-lite",
     ),
     "groq": ProviderSpec(
         provider="groq",
         env_var="GROQ_API_KEY",
-        default_model="llama-3.3-70b-versatile",
+        default_model="qwen/qwen3.8-27b",
         base_url="https://api.groq.com/openai/v1",
     ),
     "nvidia": ProviderSpec(
         provider="nvidia",
         env_var="NVIDIA_API_KEY",
-        default_model="meta/llama-3.3-70b-instruct",
+        default_model="nvidia/nemotron-3.5-lightning-30b-a3b",
         base_url="https://integrate.api.nvidia.com/v1",
     ),
     "mistral": ProviderSpec(
@@ -61,7 +62,7 @@ PROVIDER_SPECS: dict[str, ProviderSpec] = {
     "openrouter": ProviderSpec(
         provider="openrouter",
         env_var="OPENROUTER_API_KEY",
-        default_model="meta-llama/llama-3.3-70b-instruct:free",
+        default_model="nvidia/nemotron-3.5-lightning:free",
         base_url="https://openrouter.ai/api/v1",
     ),
     "huggingface": ProviderSpec(
@@ -79,11 +80,11 @@ PROVIDER_SPECS: dict[str, ProviderSpec] = {
 }
 
 DEFAULT_PROVIDER_ORDER: tuple[str, ...] = (
-    "gemini",
     "groq",
-    "mistral",
+    "gemini",
     "nvidia",
     "openrouter",
+    "mistral",
     "huggingface",
     "llama_cloud",
 )
@@ -363,7 +364,10 @@ class LLMRouter:
         errors: list[str] = []
         for idx, config in enumerate(self.providers):
             try:
-                res = await self._caller(config, messages, tools)
+                res = await asyncio.wait_for(
+                    self._caller(config, messages, tools),
+                    timeout=config.timeout_seconds,
+                )
                 return RoutedResponse(
                     provider=res.provider,
                     model=res.model,
@@ -375,7 +379,8 @@ class LLMRouter:
                     errors=errors,
                 )
             except Exception as exc:  # noqa: BLE001 - intentional provider isolation
-                errors.append(f"{config.provider} ({config.model}): {exc}")
+                detail = str(exc).strip() or type(exc).__name__
+                errors.append(f"{config.provider} ({config.model}): {detail}")
 
         fallback = _deterministic_route(messages, tools)
         return RoutedResponse(
@@ -385,6 +390,44 @@ class LLMRouter:
             tool_args=fallback.tool_args,
             text=fallback.text,
             latency_ms=fallback.latency_ms,
+            fallback_used=True,
+            errors=errors,
+        )
+
+    async def generate_text(
+        self,
+        messages: list[dict[str, str]],
+        fallback_text: str = "",
+    ) -> RoutedResponse:
+        """Request plain-text explanation across providers with deterministic fallback."""
+        errors: list[str] = []
+        for idx, config in enumerate(self.providers):
+            try:
+                res = await asyncio.wait_for(
+                    self._caller(config, messages, []),
+                    timeout=config.timeout_seconds,
+                )
+                if res.text.strip():
+                    return RoutedResponse(
+                        provider=res.provider,
+                        model=res.model,
+                        tool_name=None,
+                        text=res.text.strip(),
+                        latency_ms=res.latency_ms,
+                        fallback_used=idx > 0,
+                        errors=errors,
+                    )
+                errors.append(f"{config.provider} ({config.model}): empty response")
+            except Exception as exc:  # noqa: BLE001 - intentional provider isolation
+                detail = str(exc).strip() or type(exc).__name__
+                errors.append(f"{config.provider} ({config.model}): {detail}")
+
+        return RoutedResponse(
+            provider="deterministic-fallback",
+            model="template-v1",
+            tool_name=None,
+            text=fallback_text,
+            latency_ms=0.0,
             fallback_used=True,
             errors=errors,
         )

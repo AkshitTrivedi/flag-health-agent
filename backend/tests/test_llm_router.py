@@ -185,3 +185,85 @@ async def test_deterministic_fallback_routes_all_three_tools_accurately(
     )
     assert result.provider == "deterministic-fallback"
     assert result.tool_name == expected_tool
+
+
+async def test_router_enforces_per_provider_timeout_and_fails_over() -> None:
+    import asyncio
+
+    calls: list[str] = []
+
+    async def slow_then_fast(
+        config: LLMProviderConfig,
+        messages: list[dict[str, str]],
+        tools: list[ToolSpec],
+    ) -> ProviderResult:
+        calls.append(config.provider)
+        if config.provider == "groq":
+            await asyncio.sleep(0.5)
+        return ProviderResult(
+            provider=config.provider,
+            model=config.model,
+            tool_name="prelaunch_checker",
+            tool_args={"experiment_name": "signup-button-test"},
+            latency_ms=12.0,
+        )
+
+    router = LLMRouter(
+        providers=[
+            LLMProviderConfig(
+                provider="groq", model="qwen/qwen3.8-27b", api_key="q", timeout_seconds=0.05
+            ),
+            LLMProviderConfig(
+                provider="gemini",
+                model="gemini-3.1-flash-lite",
+                api_key="g",
+                timeout_seconds=1.0,
+            ),
+        ],
+        caller=slow_then_fast,
+    )
+
+    result = await router.route(
+        messages=[{"role": "user", "content": "Check signup-button-test"}],
+        tools=_sample_tools(),
+    )
+
+    assert calls == ["groq", "gemini"]
+    assert result.provider == "gemini"
+    assert result.fallback_used is True
+    assert len(result.errors) == 1
+
+
+async def test_router_discover_providers_uses_benchmarked_free_defaults() -> None:
+    configs = LLMRouter.discover_providers(
+        env={
+            "GROQ_API_KEY": "q-key",
+            "GEMINI_API_KEY": "g-key",
+            "NVIDIA_API_KEY": "n-key",
+            "OPENROUTER_API_KEY": "or-key",
+        }
+    )
+    assert [c.provider for c in configs] == ["groq", "gemini", "nvidia", "openrouter"]
+    assert configs[0].model == "qwen/qwen3.8-27b"
+    assert configs[1].model == "gemini-3.1-flash-lite"
+
+
+async def test_router_generate_text_fails_over_to_fallback_template() -> None:
+    async def failing_caller(
+        config: LLMProviderConfig,
+        messages: list[dict[str, str]],
+        tools: list[ToolSpec],
+    ) -> ProviderResult:
+        raise RuntimeError("upstream unavailable")
+
+    router = LLMRouter(
+        providers=[LLMProviderConfig(provider="groq", model="qwen/qwen3.8-27b", api_key="q")],
+        caller=failing_caller,
+    )
+    text_res = await router.generate_text(
+        messages=[{"role": "user", "content": "Explain report"}],
+        fallback_text="Deterministic template report.",
+    )
+    assert text_res.provider == "deterministic-fallback"
+    assert text_res.fallback_used is True
+    assert text_res.text == "Deterministic template report."

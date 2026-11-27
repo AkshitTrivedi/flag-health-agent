@@ -1,0 +1,30 @@
+{
+  "id": 102,
+  "name": "express-checkout-test",
+  "feature_name": "express_checkout_flow",
+  "hypothesis": "Single-page express checkout will increase checkout_completed by +4% within 14 days.",
+  "status": "draft",
+  "metrics": [
+    {
+      "id": 2,
+      "name": "Checkout Completed",
+      "event_name": "checkout_completed",
+      "aggregation": "occurrence",
+      "direction": "increase"
+    }
+  ],
+  "multivariate_options": [
+    {
+      "id": 201,
+      "value": "multi_step",
+      "default_percentage_allocation": 50.0,
+      "key": "control"
+    },
+    {
+      "id": 202,
+      "value": "one_page_express",
+      "default_percentage_allocation": 50.0,
+      "key": null
+    }
+  ]
+}

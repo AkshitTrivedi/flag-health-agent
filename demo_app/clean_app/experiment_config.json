@@ -1,0 +1,30 @@
+{
+  "id": 103,
+  "name": "signup-button-test-v2",
+  "feature_name": "signup_cta_copy",
+  "hypothesis": "Changing CTA copy to Start free trial will increase signup_completed by +8% within 14 days.",
+  "status": "draft",
+  "metrics": [
+    {
+      "id": 1,
+      "name": "Signup Completed",
+      "event_name": "signup_completed",
+      "aggregation": "occurrence",
+      "direction": "increase"
+    }
+  ],
+  "multivariate_options": [
+    {
+      "id": 21,
+      "value": "Get started",
+      "default_percentage_allocation": 50.0,
+      "key": "control"
+    },
+    {
+      "id": 22,
+      "value": "Start free trial",
+      "default_percentage_allocation": 50.0,
+      "key": "trial_copy"
+    }
+  ]
+}

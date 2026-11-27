@@ -1,0 +1,338 @@
+{
+  "scenes": [
+    {
+      "id": "broken-signup",
+      "title": "Scene 1: Priya's Broken Signup Test",
+      "tool": "prelaunch_checker",
+      "category": "prelaunch",
+      "description": "Priya's A/B test on signup_cta_copy has event typo (C1), plain getValue without exposure (C2), vague hypothesis (C4), and enableEvents: false (C8).",
+      "suggested_prompt": "Check my signup-button-test experiment before launch."
+    },
+    {
+      "id": "identity-drift",
+      "title": "Scene 2: Python Checkout Identity Drift",
+      "tool": "prelaunch_checker",
+      "category": "prelaunch",
+      "description": "Python service exposes experiment with anon_session_id, converts with account.user_id (C3), and has a multivariate option with key: null (C5).",
+      "suggested_prompt": "Audit the express-checkout-test experiment in the Python checkout worker."
+    },
+    {
+      "id": "clean-ready",
+      "title": "Scene 3: Clean Setup Ready to Launch",
+      "tool": "prelaunch_checker",
+      "category": "prelaunch",
+      "description": "All pre-launch checks C1-C8 pass with zero blockers or warnings, yet auto_started remains false until a human launches.",
+      "suggested_prompt": "Run a pre-launch check on signup-button-test-v2 in clean_app."
+    },
+    {
+      "id": "results-inconclusive",
+      "title": "Scene 4a: Inconclusive Early Results",
+      "tool": "results_reader",
+      "category": "results",
+      "description": "Day 4 results show +11.2% lift with 75.1% chance to win and a wide 95% credible interval [-21.3%, +43.7%] crossing zero.",
+      "suggested_prompt": "Can we ship trial_copy yet for signup-button-test-v2?"
+    },
+    {
+      "id": "results-srm",
+      "title": "Scene 4b: Sample Ratio Mismatch (SRM)",
+      "tool": "results_reader",
+      "category": "results",
+      "description": "Day 6 results show an 820 vs 380 split against a 50/50 allocation (chi-squared p < 0.001), invalidating the apparent positive lift.",
+      "suggested_prompt": "Interpret the signup-button-test results on day 6."
+    },
+    {
+      "id": "stale-flags",
+      "title": "Scene 5: Stale & Dead Feature Flags",
+      "tool": "stale_flag_finder",
+      "category": "stale_flags",
+      "description": "Finds legacy_promo_banner (100% rollout for 45d) and unused_dark_beta (100% rollout for 60d, 0 code refs), while sparing active experiment signup_cta_copy and 25% live rollout enable_ai_search.",
+      "suggested_prompt": "Find stale or dead Flagsmith feature flags ready for cleanup."
+    }
+  ],
+  "broken-signup": {
+    "id": "broken-signup",
+    "title": "Scene 1: Priya's Broken Signup Test",
+    "tool": "prelaunch_checker",
+    "code_path": "demo_app/broken_checkout",
+    "experiment": {
+      "id": 101,
+      "name": "signup-button-test",
+      "feature_name": "signup_cta_copy",
+      "hypothesis": "improve signups",
+      "status": "draft",
+      "metrics": [
+        {
+          "id": 1,
+          "name": "Signup Completed",
+          "event_name": "signup_completed",
+          "aggregation": "occurrence",
+          "direction": "increase"
+        }
+      ],
+      "multivariate_options": [
+        {
+          "id": 11,
+          "value": "Get started",
+          "default_percentage_allocation": 50.0,
+          "key": "control"
+        },
+        {
+          "id": 12,
+          "value": "Start free trial",
+          "default_percentage_allocation": 50.0,
+          "key": "trial_copy"
+        }
+      ]
+    },
+    "expected_summary": {
+      "ready_to_launch": false,
+      "blocker_count": 3,
+      "warning_count": 1,
+      "auto_started": false
+    }
+  },
+  "identity-drift": {
+    "id": "identity-drift",
+    "title": "Scene 2: Python Checkout Identity Drift",
+    "tool": "prelaunch_checker",
+    "code_path": "demo_app/py_service",
+    "experiment": {
+      "id": 102,
+      "name": "express-checkout-test",
+      "feature_name": "express_checkout_flow",
+      "hypothesis": "Single-page express checkout will increase checkout_completed by +4% within 14 days.",
+      "status": "draft",
+      "metrics": [
+        {
+          "id": 2,
+          "name": "Checkout Completed",
+          "event_name": "checkout_completed",
+          "aggregation": "occurrence",
+          "direction": "increase"
+        }
+      ],
+      "multivariate_options": [
+        {
+          "id": 201,
+          "value": "multi_step",
+          "default_percentage_allocation": 50.0,
+          "key": "control"
+        },
+        {
+          "id": 202,
+          "value": "one_page_express",
+          "default_percentage_allocation": 50.0,
+          "key": null
+        }
+      ]
+    },
+    "expected_summary": {
+      "ready_to_launch": false,
+      "blocker_count": 2,
+      "warning_count": 0,
+      "auto_started": false
+    }
+  },
+  "clean-ready": {
+    "id": "clean-ready",
+    "title": "Scene 3: Clean Setup Ready to Launch",
+    "tool": "prelaunch_checker",
+    "code_path": "demo_app/clean_app",
+    "experiment": {
+      "id": 103,
+      "name": "signup-button-test-v2",
+      "feature_name": "signup_cta_copy",
+      "hypothesis": "Changing CTA copy to Start free trial will increase signup_completed by +8% within 14 days.",
+      "status": "draft",
+      "metrics": [
+        {
+          "id": 1,
+          "name": "Signup Completed",
+          "event_name": "signup_completed",
+          "aggregation": "occurrence",
+          "direction": "increase"
+        }
+      ],
+      "multivariate_options": [
+        {
+          "id": 21,
+          "value": "Get started",
+          "default_percentage_allocation": 50.0,
+          "key": "control"
+        },
+        {
+          "id": 22,
+          "value": "Start free trial",
+          "default_percentage_allocation": 50.0,
+          "key": "trial_copy"
+        }
+      ]
+    },
+    "expected_summary": {
+      "ready_to_launch": true,
+      "blocker_count": 0,
+      "warning_count": 0,
+      "auto_started": false
+    }
+  },
+  "results-inconclusive": {
+    "id": "results-inconclusive",
+    "title": "Scene 4a: Inconclusive Early Results",
+    "tool": "results_reader",
+    "experiment_name": "signup-button-test-v2",
+    "feature_name": "signup_cta_copy",
+    "days_running": 4,
+    "expected_shares": {
+      "control": 0.5,
+      "trial_copy": 0.5
+    },
+    "results": {
+      "as_of": "2026-11-27T16:30:00Z",
+      "is_final": false,
+      "payload": {
+        "srm_p_value": 0.932,
+        "metrics": [
+          {
+            "metric_id": 1,
+            "metric_name": "Signup Completed",
+            "event_name": "signup_completed",
+            "variants": {
+              "control": {
+                "n": 620,
+                "sum": 75,
+                "sum_squares": 75
+              },
+              "trial_copy": {
+                "n": 617,
+                "sum": 83,
+                "sum_squares": 83
+              }
+            },
+            "inference": {
+              "trial_copy": {
+                "lift": 0.112,
+                "ci_low": -0.031,
+                "ci_high": 0.148,
+                "chance_to_win": 0.784
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "results-srm": {
+    "id": "results-srm",
+    "title": "Scene 4b: Sample Ratio Mismatch (SRM)",
+    "tool": "results_reader",
+    "experiment_name": "signup-button-test",
+    "feature_name": "signup_cta_copy",
+    "days_running": 6,
+    "expected_shares": {
+      "control": 0.5,
+      "trial_copy": 0.5
+    },
+    "results": {
+      "as_of": "2026-11-27T16:30:00Z",
+      "is_final": false,
+      "payload": {
+        "srm_p_value": 5.77e-37,
+        "metrics": [
+          {
+            "metric_id": 1,
+            "metric_name": "Signup Completed",
+            "event_name": "signup_completed",
+            "variants": {
+              "control": {
+                "n": 820,
+                "sum": 98,
+                "sum_squares": 98
+              },
+              "trial_copy": {
+                "n": 380,
+                "sum": 61,
+                "sum_squares": 61
+              }
+            },
+            "inference": {
+              "trial_copy": {
+                "lift": 0.343,
+                "ci_low": 0.032,
+                "ci_high": 0.654,
+                "chance_to_win": 0.968
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "stale-flags": {
+    "id": "stale-flags",
+    "title": "Scene 5: Stale & Dead Feature Flags",
+    "tool": "stale_flag_finder",
+    "code_path": "demo_app",
+    "features": [
+      {
+        "id": 301,
+        "name": "legacy_promo_banner",
+        "type": "STANDARD",
+        "enabled": true,
+        "default_enabled": true,
+        "rollout_percentage": 100,
+        "age_days": 45,
+        "created_date": "2026-10-13T09:00:00Z",
+        "updated_at": "2026-10-13T09:00:00Z",
+        "stage": "stale",
+        "is_active_experiment": false,
+        "is_archived": false,
+        "description": "Legacy promo banner flag rolled out to 100% for 45 days and still referenced in checkout_worker.py."
+      },
+      {
+        "id": 302,
+        "name": "unused_dark_beta",
+        "type": "STANDARD",
+        "enabled": true,
+        "default_enabled": true,
+        "rollout_percentage": 100,
+        "age_days": 60,
+        "created_date": "2026-09-28T09:00:00Z",
+        "updated_at": "2026-09-28T09:00:00Z",
+        "stage": "stale",
+        "is_active_experiment": false,
+        "is_archived": false,
+        "description": "Deprecated beta flag enabled at 100% for 60 days with zero remaining code references."
+      },
+      {
+        "id": 303,
+        "name": "signup_cta_copy",
+        "type": "MULTIVARIATE",
+        "enabled": true,
+        "default_enabled": false,
+        "rollout_percentage": 50,
+        "age_days": 3,
+        "created_date": "2026-11-24T09:00:00Z",
+        "updated_at": "2026-11-24T09:00:00Z",
+        "stage": "experiment",
+        "is_active_experiment": true,
+        "is_archived": false,
+        "description": "Active multivariate signup CTA experiment — must never be flagged as stale."
+      },
+      {
+        "id": 304,
+        "name": "enable_ai_search",
+        "type": "STANDARD",
+        "enabled": true,
+        "default_enabled": false,
+        "rollout_percentage": 25,
+        "age_days": 12,
+        "created_date": "2026-11-15T09:00:00Z",
+        "updated_at": "2026-11-15T09:00:00Z",
+        "stage": "live",
+        "is_active_experiment": false,
+        "is_archived": false,
+        "description": "Gradual 25% production rollout of AI-powered search."
+      }
+    ]
+  }
+}
