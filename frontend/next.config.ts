@@ -12,7 +12,7 @@ const nextConfig: NextConfig = {
     },
   },
   async rewrites() {
-    if (!process.env.VERCEL && process.env.NODE_ENV === "development") {
+    if (!process.env.VERCEL) {
       return [
         {
           source: "/svc/api/:path*",
