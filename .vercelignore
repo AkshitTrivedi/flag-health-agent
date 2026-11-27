@@ -1,0 +1,14 @@
+.env
+.env.*
+backend/.env
+backend/.venv
+.venv
+node_modules
+frontend/.next
+frontend/test-results
+frontend/playwright-report
+.pytest_cache
+.ruff_cache
+HACKATHON_LEARNINGS.md
+TOGGLE_WARS_PLAN.md
+FINAL_EXECUTION_PLAN.md

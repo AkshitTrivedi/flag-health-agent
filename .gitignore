@@ -34,3 +34,7 @@ Thumbs.db
 HACKATHON_LEARNINGS.md
 TOGGLE_WARS_PLAN.md
 FINAL_EXECUTION_PLAN.md
+
+.vercel
+.env.local
+!.env.example
