@@ -425,7 +425,13 @@ class ApprovalStore:
             gh_token = os.getenv("GITHUB_TOKEN", "").strip()
             gh_repo = os.getenv("GITHUB_REPO", "").strip()
             if gh_token and gh_repo and workspace_root is not None:
-                target_file = (workspace_root / action.target).resolve()
+                raw_target = action.target
+                if raw_target == "sdk_init":
+                    for candidate in ("src/initFlagsmith.ts", "initFlagsmith.py"):
+                        if (workspace_root / candidate).is_file():
+                            raw_target = candidate
+                            break
+                target_file = (workspace_root / raw_target).resolve()
                 if target_file.is_file():
                     try:
                         repo_root = Path(__file__).resolve().parents[2]
