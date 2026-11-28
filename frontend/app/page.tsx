@@ -76,12 +76,20 @@ async function postJson<T>(
   if (typeof fetch !== "function") {
     throw new Error("Fetch API unavailable");
   }
-  const res = await fetch(url, {
+  let res = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
     signal,
   });
+  if (res.status === 500) {
+    res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal,
+    });
+  }
   if (!res.ok) {
     let detail = `HTTP ${res.status}`;
     try {
