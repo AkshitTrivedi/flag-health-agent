@@ -57,16 +57,16 @@ function formatAuditTimestamp(iso: string): string {
     month: "short",
     day: "numeric",
     year: "numeric",
-    timeZone: "UTC",
+    timeZone: "Asia/Kolkata",
   }).format(parsed);
   const timePart = new Intl.DateTimeFormat("en-GB", {
     hour: "2-digit",
     minute: "2-digit",
     second: "2-digit",
     hour12: false,
-    timeZone: "UTC",
+    timeZone: "Asia/Kolkata",
   }).format(parsed);
-  return `${datePart} · ${timePart} UTC`;
+  return `${datePart} · ${timePart} IST`;
 }
 
 export function ApprovalDialog({

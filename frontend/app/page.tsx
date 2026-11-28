@@ -675,16 +675,18 @@ export default function Home() {
               </Card>
             ))}
 
-          <ChatPanel
-            sceneId={selectedSceneId}
-            onAgentResponse={handleAgentResponse}
-          />
-
           <ApprovalAuditLog
             entries={auditLog}
             onClear={() => setAuditLog([])}
           />
         </section>
+
+        <ChatPanel
+          sceneId={selectedSceneId}
+          approvalsById={approvalsById}
+          onSelectAction={(action) => handleOpenApprove(action)}
+          onAgentResponse={handleAgentResponse}
+        />
       </main>
 
       <ApprovalDialog
