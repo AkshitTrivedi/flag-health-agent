@@ -2,7 +2,7 @@
 
 > **The model explains. Code decides. A human acts.**
 
-**Live Demo:** `https://flag-health-agent.vercel.app` · **Repo:** `https://github.com/AkshitTrivedi/flag-health-agent`
+**Live Demo:** [https://flag-health-agent.vercel.app](https://flag-health-agent.vercel.app) · **Presentation Deck:** [https://flag-health-agent.vercel.app/presentation](https://flag-health-agent.vercel.app/presentation) · **Repo:** [github.com/AkshitTrivedi/flag-health-agent](https://github.com/AkshitTrivedi/flag-health-agent)
 
 An AI agent for [Flagsmith Experimentation](https://docs.flagsmith.com/experimentation) that audits feature flags and A/B experiments across their full lifecycle — **Pre-launch checks (`C1–C8`)**, **Post-launch Bayesian results (`R1–R5` & SRM)**, and **Stale/dead flag cleanup** — with grounded explanations and strict human-in-the-loop `[Approve]` gates.
 
@@ -98,7 +98,7 @@ cd frontend; npm install; npm run dev
 # Backend tests (100 pytest specs) & ruff linter
 cd backend; .venv\Scripts\python.exe -m pytest -v; .venv\Scripts\python.exe -m ruff check .
 
-# Frontend Vitest suite (10 specs), ESLint, Production build, and Playwright E2E
+# Frontend Vitest suite (13 specs), ESLint, Production build, and Playwright E2E
 cd frontend; npm test; npm run lint; npm run build; npm run test:e2e
 ```
 
