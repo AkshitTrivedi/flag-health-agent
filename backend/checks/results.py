@@ -526,6 +526,7 @@ def evaluate_experiment_results(
         if verdict == ResultsVerdict.SHIP:
             verdict = ResultsVerdict.DO_NOT_SHIP
             safe_to_ship = False
+            r2_finding.proposed_action = None
         findings.append(
             Finding(
                 check_id="R5",

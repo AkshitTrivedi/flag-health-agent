@@ -394,6 +394,11 @@ class ApprovalStore:
         action = record.action
         FlagsmithClient.assert_action_allowed(action.action_type)
 
+        if record.status != "pending":
+            raise ValueError(
+                f"Action '{action_id}' is already '{record.status}' and cannot be approved again."
+            )
+
         if dry_run:
             ts = _utc_now_iso()
             updated = record.model_copy(
@@ -514,6 +519,10 @@ class ApprovalStore:
         record = self._records.get(action_id)
         if record is None:
             raise KeyError(f"Unknown action_id: {action_id}")
+        if record.status != "pending":
+            raise ValueError(
+                f"Action '{action_id}' is already '{record.status}' and cannot be rejected."
+            )
 
         ts = _utc_now_iso()
         suffix = f": {reason}" if reason.strip() else "."
