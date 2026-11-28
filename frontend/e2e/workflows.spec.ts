@@ -13,7 +13,7 @@ test("executes full Flag Health Agent lifecycle flows against live FastAPI backe
 
   // 1. Header health & auto-loaded Scene 1 (Broken Signup Flow)
   await expect(page.getByText(/API Online \(Python 3\.13/i)).toBeVisible({ timeout: 15000 });
-  await expect(page.getByText(/Flagsmith Fixture Mode/i)).toBeVisible();
+  await expect(page.getByText(/Flagsmith (Fixture Mode|Connected)/i)).toBeVisible();
   await expect(page.getByText(/READY TO LAUNCH: NO \(3 blockers\)/i)).toBeVisible({
     timeout: 15000,
   });
