@@ -8,7 +8,7 @@ export interface SignupButtonProps {
 export function SignupButton({ onClick }: SignupButtonProps) {
   // Deliberate bug (C2): plain getValue does not record $flag_exposure.
   const ctaLabel = String(
-    flagsmith.getValue("signup_cta_copy") ?? "Get started"
+    flagsmith.getExperimentFlag("signup_cta_copy") ?? "Get started"
   );
 
   return (
