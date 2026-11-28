@@ -91,11 +91,18 @@ export function ChatPanel({
       if (typeof fetch !== "function") {
         throw new Error("Fetch API unavailable in this environment.");
       }
-      const res = await fetch("/svc/api/agent/chat", {
+      let res = await fetch("/svc/api/agent/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message: trimmed, scene_id: sceneId }),
       });
+      if (res.status === 500) {
+        res = await fetch("/svc/api/agent/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: trimmed, scene_id: sceneId }),
+        });
+      }
       if (!res.ok) {
         let message = `Agent request failed (HTTP ${res.status})`;
         try {
@@ -149,8 +156,8 @@ export function ChatPanel({
   }
 
   return (
-    <Card className="fixed bottom-5 right-5 z-40 w-[min(430px,calc(100vw-2rem))] shadow-2xl">
-      <CardHeader className="border-b border-slate-200 dark:border-zinc-800">
+    <Card className="fixed bottom-5 right-5 z-40 flex max-h-[calc(100vh-2.5rem)] w-[min(430px,calc(100vw-2rem))] flex-col overflow-hidden shadow-2xl">
+      <CardHeader className="shrink-0 border-b border-slate-200 dark:border-zinc-800">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <MessageSquare className="h-4 w-4 shrink-0 text-indigo-600 dark:text-indigo-300" />
@@ -175,10 +182,10 @@ export function ChatPanel({
         </p>
       </CardHeader>
 
-      <CardContent className="flex flex-col gap-0 p-0">
+      <CardContent className="flex min-h-0 flex-1 flex-col gap-0 p-0">
         <div
           ref={threadRef}
-          className="flex max-h-[420px] min-h-[200px] flex-col gap-4 overflow-y-auto bg-slate-50/50 p-5 dark:bg-zinc-950/40"
+          className="flex min-h-[160px] flex-1 flex-col gap-4 overflow-y-auto bg-slate-50/50 p-5 dark:bg-zinc-950/40"
         >
           {turns.length === 0 && !loading && (
             <div className="flex items-start gap-2.5">
@@ -308,7 +315,7 @@ export function ChatPanel({
           </div>
         )}
 
-        <div className="flex flex-col gap-3 border-t border-slate-200 bg-white/80 p-4 dark:border-zinc-800 dark:bg-zinc-950/60">
+        <div className="flex shrink-0 flex-col gap-3 border-t border-slate-200 bg-white/80 p-4 dark:border-zinc-800 dark:bg-zinc-950/60">
           <div className="flex flex-wrap gap-1.5">
             {QUICK_PROMPTS.map((prompt) => (
               <Button
