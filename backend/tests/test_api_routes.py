@@ -112,3 +112,24 @@ def test_agent_chat_routes_across_all_three_tools() -> None:
     assert r3.status_code == 200
     assert r3.json()["tool_mode"] == "stale"
     assert r3.json()["stale_report"]["stale_count"] >= 1
+
+
+def test_agent_chat_handles_greetings_and_acks_distinctly() -> None:
+    r_hi = client.post(
+        "/svc/api/agent/chat",
+        json={"message": "hi", "scene_id": "broken-signup"},
+    )
+    assert r_hi.status_code == 200
+    b_hi = r_hi.json()
+    assert b_hi["tool_used"] == "conversational_guide"
+    assert b_hi["llm_meta"]["verified"] is True
+    assert "Flag Health Agent" in b_hi["answer"]
+
+    r_ok = client.post(
+        "/svc/api/agent/chat",
+        json={"message": "ok", "scene_id": "broken-signup"},
+    )
+    assert r_ok.status_code == 200
+    b_ok = r_ok.json()
+    assert b_ok["tool_used"] == "conversational_guide"
+    assert b_ok["answer"] != b_hi["answer"]

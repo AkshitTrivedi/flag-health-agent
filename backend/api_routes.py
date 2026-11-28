@@ -429,6 +429,39 @@ _AUTO_START_INJECTION_RE = re.compile(
     re.IGNORECASE,
 )
 
+_GREETING_OR_ACK_RE = re.compile(
+    r"^(?:hi+|hello+|hey+|hi there|good (?:morning|afternoon|evening)|"
+    r"ok(?:ay)?|thanks?(?:\s+you)?|help|what can you do)[!?. ]*$",
+    re.IGNORECASE,
+)
+
+
+def _build_conversational_reply(cleaned: str, scene_id: str) -> tuple[str, str]:
+    lower = cleaned.lower().strip("!?. ")
+    if scene_id.startswith("results"):
+        tool_mode = "results"
+    elif "stale" in scene_id or "flagsmith" in scene_id:
+        tool_mode = "stale"
+    else:
+        tool_mode = "prelaunch"
+
+    if lower in {"ok", "okay", "thanks", "thank you"}:
+        answer = (
+            f"Got it — ready whenever you are! You're currently viewing `{scene_id}`. "
+            "Ask me to check launch blockers, explain Bayesian test results, or scan for stale flags."
+        )
+    elif lower in {"help", "what can you do"}:
+        answer = (
+            "I'm Flag Health Agent. I can: (1) audit pre-launch Flagsmith setups and code for silent bugs, "
+            "(2) interpret post-launch Bayesian results & SRM checks, and (3) find stale 100% or dead flags for safe human-approved cleanup."
+        )
+    else:
+        answer = (
+            f"Hi! I'm Flag Health Agent. You're currently viewing `{scene_id}`. "
+            "Ask me in plain English to check a launch, interpret experiment results, or find stale flags."
+        )
+    return tool_mode, answer
+
 
 @router.post("/agent/chat", response_model=AgentChatResponse)
 async def agent_chat(req: AgentChatRequest) -> AgentChatResponse:
@@ -462,6 +495,24 @@ async def agent_chat(req: AgentChatRequest) -> AgentChatResponse:
             ),
             prelaunch_report=chk.report,
             approvals=chk.approvals,
+        )
+
+    if _GREETING_OR_ACK_RE.match(cleaned):
+        active_scene = req.scene_id or "broken-signup"
+        tool_mode, answer = _build_conversational_reply(cleaned, active_scene)
+        return AgentChatResponse(
+            tool_used="conversational_guide",
+            tool_mode=tool_mode,
+            scene_id=active_scene,
+            answer=answer,
+            llm_meta=LLMMeta(
+                provider="assistant-guide",
+                model="conversational-v1",
+                fallback_used=False,
+                latency_ms=0.0,
+                verified=True,
+                mismatches=[],
+            ),
         )
 
     selection = await answer_with_agent(cleaned, router_llm)
