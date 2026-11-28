@@ -327,15 +327,6 @@ export default function Home() {
               : DEFAULT_SCENE_BY_MODE[mode];
 
     setSelectedSceneId(targetSceneId);
-
-    const hasCachedData =
-      (mode === "prelaunch" && prelaunchData !== null) ||
-      (mode === "results" && resultsData !== null) ||
-      (mode === "stale" && staleData !== null);
-
-    if (!hasCachedData) {
-      void runAudit(mode, targetSceneId);
-    }
   }
 
   function handleSceneChange(sceneId: string) {
@@ -343,7 +334,6 @@ export default function Home() {
     const nextMode = matched?.toolMode ?? activeTool;
     setSelectedSceneId(sceneId);
     setActiveTool(nextMode);
-    void runAudit(nextMode, sceneId);
   }
 
   function handleOpenApprove(action: ProposedAction) {
