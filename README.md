@@ -1,4 +1,4 @@
-# Flag Health Agent (Toggle Wars — Track 02)
+# <img src="frontend/app/icon.svg" alt="Flag Health Agent" width="32" align="absmiddle" /> Flag Health Agent (Toggle Wars — Track 02)
 
 > **The model explains. Code decides. A human acts.**
 

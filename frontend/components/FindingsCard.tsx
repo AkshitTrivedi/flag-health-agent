@@ -133,21 +133,21 @@ export function FindingRow({
             <p className="text-xs text-slate-600 dark:text-zinc-300">{action.description}</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            {hasRecordedStatus && (
+            {hasRecordedStatus ? (
               <Badge variant={isApplied ? "ok" : "info"}>
                 {approvalRecord.status}
               </Badge>
-            )}
-            {onSelectAction && (
-              <Button
-                type="button"
-                variant={hasRecordedStatus && !isApplied ? "secondary" : "approve"}
-                size="sm"
-                disabled={isApplied}
-                onClick={() => onSelectAction(action, approvalRecord)}
-              >
-                Approve
-              </Button>
+            ) : (
+              onSelectAction && (
+                <Button
+                  type="button"
+                  variant="approve"
+                  size="sm"
+                  onClick={() => onSelectAction(action, approvalRecord)}
+                >
+                  Approve
+                </Button>
+              )
             )}
           </div>
         </div>

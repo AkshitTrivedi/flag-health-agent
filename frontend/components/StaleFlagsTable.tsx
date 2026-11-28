@@ -185,19 +185,19 @@ export function StaleFlagsTable({
                         </Badge>
                       ) : action ? (
                         <div className="inline-flex flex-wrap items-center justify-end gap-1.5 md:flex-col md:items-end">
-                          <Button
-                            type="button"
-                            variant={hasRecordedStatus && !isApplied ? "secondary" : "approve"}
-                            size="sm"
-                            disabled={isApplied}
-                            onClick={() => onSelectAction(action, approvalRecord)}
-                          >
-                            Approve
-                          </Button>
-                          {hasRecordedStatus && (
+                          {hasRecordedStatus ? (
                             <Badge variant={isApplied ? "ok" : "info"}>
                               {approvalRecord.status}
                             </Badge>
+                          ) : (
+                            <Button
+                              type="button"
+                              variant="approve"
+                              size="sm"
+                              onClick={() => onSelectAction(action, approvalRecord)}
+                            >
+                              Approve
+                            </Button>
                           )}
                         </div>
                       ) : (
