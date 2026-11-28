@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/AkshitTrivedi/flag-health-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/AkshitTrivedi/flag-health-agent/actions/workflows/ci.yml) [![Live Demo](https://img.shields.io/badge/Live%20Demo-flag--health--agent.vercel.app-10b981?style=flat&logo=vercel)](https://flag-health-agent.vercel.app) [![Pitch Deck](https://img.shields.io/badge/Pitch%20Deck-%2Fpresentation-6366f1?style=flat)](https://flag-health-agent.vercel.app/presentation)
 
-[**Open Live App**](https://flag-health-agent.vercel.app) · [**Open Pitch Deck (`/presentation`)**](https://flag-health-agent.vercel.app/presentation) · [**Demo Video (Loom/YouTube)**](https://flag-health-agent.vercel.app/presentation) · [**GitHub Actions CI**](https://github.com/AkshitTrivedi/flag-health-agent/actions)
+[**Open Live App**](https://flag-health-agent.vercel.app) · [**Open Pitch Deck (`/presentation`)**](https://flag-health-agent.vercel.app/presentation) · [**Demo Video (YouTube)**](https://youtu.be/IfRgvTqVNzk) · [**GitHub Actions CI**](https://github.com/AkshitTrivedi/flag-health-agent/actions)
 
 An AI agent for [Flagsmith Experimentation](https://docs.flagsmith.com/experimentation) that audits feature flags and A/B experiments across their full lifecycle — **Pre-launch checks (`C1–C8`)**, **Post-launch Bayesian results (`R1–R5` & SRM)**, and **Stale/dead flag cleanup** — with grounded explanations and strict human-in-the-loop `[Approve]` gates.
 
