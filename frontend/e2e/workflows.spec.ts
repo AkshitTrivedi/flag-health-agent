@@ -67,5 +67,16 @@ test("executes full Flag Health Agent lifecycle flows against live FastAPI backe
   await expect(page.getByText(/prelaunch_checker/i).first()).toBeVisible({ timeout: 25000 });
   await expect(page.getByText(/^(Verified|Unverified)/i).first()).toBeVisible();
 
+  // 7. Navigate to /presentation deck, step through slides, and return to live app
+  await page.getByRole("link", { name: /^Presentation$/i }).click();
+  await expect(page).toHaveURL(/\/presentation$/);
+  await expect(page.getByText("1 / 7")).toBeVisible();
+  await page.getByRole("button", { name: /Next slide/i }).click();
+  await expect(page.getByText("2 / 7")).toBeVisible();
+  await page.keyboard.press("End");
+  await expect(page.getByText("7 / 7")).toBeVisible();
+  await page.getByRole("link", { name: /Open Live Demo/i }).click();
+  await expect(page).toHaveURL(/\/$/);
+
   expect(errors).toEqual([]);
 });

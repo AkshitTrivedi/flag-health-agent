@@ -1,12 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import {
   Activity,
   AlertTriangle,
   BarChart3,
   Flag,
   Play,
+  Presentation,
   SearchCheck,
   ShieldAlert,
   ShieldCheck,
@@ -424,6 +426,14 @@ export default function Home() {
               )}
               {dryRun ? "Dry-Run Safety ON" : "Live Patch Mode"}
             </button>
+
+            <Link
+              href="/presentation"
+              className="inline-flex items-center gap-1.5 rounded-full border border-zinc-700/80 bg-zinc-900 px-3 py-1 text-xs font-semibold text-zinc-200 transition-colors hover:border-indigo-400/60 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+            >
+              <Presentation className="h-3.5 w-3.5 text-indigo-300" />
+              Presentation
+            </Link>
           </div>
         </div>
       </header>
