@@ -2,7 +2,9 @@
 
 > **The model explains. Code decides. A human acts.**
 
-**Live Demo:** [https://flag-health-agent.vercel.app](https://flag-health-agent.vercel.app) · **Presentation Deck:** [https://flag-health-agent.vercel.app/presentation](https://flag-health-agent.vercel.app/presentation) · **Repo:** [github.com/AkshitTrivedi/flag-health-agent](https://github.com/AkshitTrivedi/flag-health-agent)
+[![CI](https://github.com/AkshitTrivedi/flag-health-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/AkshitTrivedi/flag-health-agent/actions/workflows/ci.yml) [![Live Demo](https://img.shields.io/badge/Live%20Demo-flag--health--agent.vercel.app-10b981?style=flat&logo=vercel)](https://flag-health-agent.vercel.app) [![Pitch Deck](https://img.shields.io/badge/Pitch%20Deck-%2Fpresentation-6366f1?style=flat)](https://flag-health-agent.vercel.app/presentation)
+
+[**Open Live App**](https://flag-health-agent.vercel.app) · [**Open Pitch Deck (`/presentation`)**](https://flag-health-agent.vercel.app/presentation) · [**GitHub Actions CI**](https://github.com/AkshitTrivedi/flag-health-agent/actions)
 
 An AI agent for [Flagsmith Experimentation](https://docs.flagsmith.com/experimentation) that audits feature flags and A/B experiments across their full lifecycle — **Pre-launch checks (`C1–C8`)**, **Post-launch Bayesian results (`R1–R5` & SRM)**, and **Stale/dead flag cleanup** — with grounded explanations and strict human-in-the-loop `[Approve]` gates.
 
@@ -19,6 +21,8 @@ An AI agent for [Flagsmith Experimentation](https://docs.flagsmith.com/experimen
 | **Human Approval Gate** | `[Approve]` modal shows exact unified `diff_preview`; Dry-Run Safety ON by default (`APPROVE_DRY_RUN=true`); server explicitly forbids `start_experiment` / `launch` calls (`PermissionError` / HTTP 403); full `Action & Approval Audit Log` | [`backend/agent/approvals.py`](backend/agent/approvals.py), [`frontend/components/ApprovalDialog.tsx`](frontend/components/ApprovalDialog.tsx) |
 | **Trust & Verification** | Every LLM summary passes `verify_explanation()` checking `file:line` refs, `%` numbers, and auto-launch claims against deterministic evidence — falls back cleanly to a verified template on mismatch or model outage | [`backend/agent/verifier.py`](backend/agent/verifier.py), [`backend/agent/explainer.py`](backend/agent/explainer.py) |
 | **Zero-Setup Judge Replay** | Works immediately with **zero external API keys** across 6 deterministic demo scenes covering broken JS/TS setup, Python identity drift, clean setup, inconclusive Bayesian results, chi-square SRM failure, and stale flags | [`demo_app/fixtures/scenes.json`](demo_app/fixtures/scenes.json), [`backend/api_routes.py`](backend/api_routes.py) |
+| **Interactive Pitch Deck** | Plain-English 7-slide HTML presentation at [`/presentation`](https://flag-health-agent.vercel.app/presentation) with keyboard navigation and direct **Open Live Demo** handoff | [`frontend/components/PresentationDeck.tsx`](frontend/components/PresentationDeck.tsx), [`frontend/app/presentation/page.tsx`](frontend/app/presentation/page.tsx) |
+| **Automated CI & E2E** | GitHub Actions workflow runs Python `pytest` (`100` specs) + `ruff`, Vitest (`13` specs) + `eslint` + `next build`, plus local Playwright Chromium E2E checks (`2` specs) | [`.github/workflows/ci.yml`](.github/workflows/ci.yml), [`frontend/e2e/workflows.spec.ts`](frontend/e2e/workflows.spec.ts) |
 
 ---
 
@@ -83,8 +87,8 @@ Measured across 10 deterministic rule runs + 1 live LLM-verified end-to-end pass
 # 1. Backend environment (Python 3.13)
 cd backend; uv sync --python 3.13
 
-# 2. Optional: configure Flagsmith & LLM keys (works out-of-the-box in Fixture Replay mode without keys)
-copy ..\.env.example .env
+# 2. Optional: create backend/.env with FLAGSMITH_API_TOKEN / LLM keys
+#    (Skip if trying Fixture Replay mode — works with zero keys out of the box)
 
 # 3. Start FastAPI backend on :8000
 .venv\Scripts\python.exe -m uvicorn main:app --port 8000
@@ -98,7 +102,7 @@ cd frontend; npm install; npm run dev
 # Backend tests (100 pytest specs) & ruff linter
 cd backend; .venv\Scripts\python.exe -m pytest -v; .venv\Scripts\python.exe -m ruff check .
 
-# Frontend Vitest suite (13 specs), ESLint, Production build, and Playwright E2E
+# Frontend Vitest suite (13 specs), ESLint, Production build, and Playwright E2E (2 specs)
 cd frontend; npm test; npm run lint; npm run build; npm run test:e2e
 ```
 
