@@ -243,9 +243,10 @@ async def test_router_discover_providers_uses_benchmarked_free_defaults() -> Non
             "OPENROUTER_API_KEY": "or-key",
         }
     )
-    assert [c.provider for c in configs] == ["groq", "gemini", "nvidia", "openrouter"]
+    assert [c.provider for c in configs] == ["groq", "nvidia", "gemini", "openrouter"]
     assert configs[0].model == "qwen/qwen3.8-27b"
-    assert configs[1].model == "gemini-3.1-flash-lite"
+    assert configs[1].model == "nvidia/nemotron-3.5-lightning-30b-a3b"
+    assert configs[2].model == "gemini-3.1-flash-lite"
 
 
 async def test_router_generate_text_fails_over_to_fallback_template() -> None:

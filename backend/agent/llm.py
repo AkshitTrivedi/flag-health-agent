@@ -81,8 +81,8 @@ PROVIDER_SPECS: dict[str, ProviderSpec] = {
 
 DEFAULT_PROVIDER_ORDER: tuple[str, ...] = (
     "groq",
-    "gemini",
     "nvidia",
+    "gemini",
     "openrouter",
     "mistral",
     "huggingface",

@@ -85,9 +85,11 @@ export function PresentationDeck() {
       {/* Top HUD */}
       <header className="relative z-10 flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/80 px-6 py-3.5 md:px-12">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-indigo-500/40 bg-indigo-500/15 text-indigo-300">
-            <Flag className="h-4 w-4" />
-          </div>
+          <img
+            src="/icon.svg"
+            alt="Flag Health Agent logo"
+            className="h-8 w-8 rounded-lg border border-indigo-500/40"
+          />
           <span className="text-sm font-semibold tracking-tight text-white">
             Flag Health Agent
           </span>
