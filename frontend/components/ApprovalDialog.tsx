@@ -273,7 +273,7 @@ export function ApprovalAuditLog({ entries }: { entries: ApprovalRecord[] }) {
                       </time>
                     </div>
                     <p className="mt-1.5 whitespace-pre-line text-xs leading-relaxed text-slate-700 dark:text-zinc-200">
-                      {entry.audit_message.replace(/^\[[^\]]+\]\s*/, "")}
+                      {entry.audit_message.replace(/^\[[^\]]+\]\s*/gm, "")}
                     </p>
                     <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-zinc-400">
                       <span>Target:</span>

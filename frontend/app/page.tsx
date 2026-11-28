@@ -144,7 +144,9 @@ export default function Home() {
   const [dryRun, setDryRun] = useState<boolean>(true);
   const [theme, setTheme] = useState<"light" | "dark">(() => {
     if (typeof window === "undefined") return "light";
-    return window.localStorage.getItem("flag-health-theme") === "dark"
+    const saved = window.localStorage.getItem("flag-health-theme");
+    if (saved === "dark" || saved === "light") return saved;
+    return window.matchMedia?.("(prefers-color-scheme: dark)").matches
       ? "dark"
       : "light";
   });
@@ -347,9 +349,8 @@ export default function Home() {
   }
 
   function handleAgentResponse(resp: AgentChatResponse) {
-    const sourceMode = health?.dependencies?.flagsmith_configured
-      ? "flagsmith_live"
-      : "fixture";
+    const sourceMode =
+      resp.scene_id === "live-flagsmith-stale" ? "flagsmith_live" : "fixture";
 
     setActiveTool(resp.tool_mode);
     if (resp.scene_id && DEMO_SCENES.some((s) => s.id === resp.scene_id)) {
@@ -412,7 +413,10 @@ export default function Home() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="hidden items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs text-slate-600 lg:inline-flex dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">
+            <div
+              title="Backend API health and live Flagsmith Cloud connection status"
+              className="hidden cursor-default items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs text-slate-600 lg:inline-flex dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
+            >
               <Activity
                 className={`h-3.5 w-3.5 ${
                   healthState === "online"
@@ -439,22 +443,13 @@ export default function Home() {
 
             <button
               type="button"
-              onClick={toggleTheme}
-              aria-label={theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 dark:border-zinc-700/80 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
-            >
-              {theme === "dark" ? (
-                <Sun className="h-3.5 w-3.5 text-amber-300" />
-              ) : (
-                <Moon className="h-3.5 w-3.5 text-slate-600" />
-              )}
-              {theme === "dark" ? "Light" : "Dark"}
-            </button>
-
-            <button
-              type="button"
               onClick={() => setDryRun((prev) => !prev)}
               aria-pressed={dryRun}
+              title={
+                dryRun
+                  ? "Dry-Run Safety ON: previews code diffs without modifying files or Flagsmith"
+                  : "Live Patch Mode: applies approved patches directly"
+              }
               className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 ${
                 dryRun
                   ? "border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 dark:border-indigo-500/50 dark:bg-indigo-500/15 dark:text-indigo-200 dark:hover:bg-indigo-500/25"
@@ -471,11 +466,26 @@ export default function Home() {
 
             <Link
               href="/presentation"
-              className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-700 transition-colors hover:border-indigo-300 hover:text-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 dark:border-zinc-700/80 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-indigo-400/60 dark:hover:text-white"
+              title="Open the 7-slide Flag Health Agent overview deck"
+              className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-700 transition-colors hover:border-indigo-300 hover:bg-indigo-50/50 hover:text-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 dark:border-zinc-700/80 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-indigo-400/60 dark:hover:bg-zinc-800 dark:hover:text-white"
             >
               <Presentation className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-300" />
               Presentation
             </Link>
+
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
+              title={theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
+              className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 dark:border-zinc-700/80 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+            >
+              {theme === "dark" ? (
+                <Sun className="h-3.5 w-3.5 text-amber-300" />
+              ) : (
+                <Moon className="h-3.5 w-3.5 text-slate-600" />
+              )}
+            </button>
           </div>
         </div>
       </header>
@@ -524,12 +534,12 @@ export default function Home() {
 
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
-                  <div className="relative w-full shrink-0 sm:w-[272px]">
+                  <div className="relative w-full shrink-0 sm:w-[308px]">
                     <select
                       id="scene-selector"
                       value={selectedSceneId}
                       onChange={(e) => handleSceneChange(e.target.value)}
-                      className="h-9 w-full cursor-pointer appearance-none rounded-lg border border-slate-200 bg-white py-[7px] pl-3 pr-9 text-sm leading-5 text-slate-900 transition-colors hover:border-slate-300 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 dark:border-zinc-700/80 dark:bg-zinc-950 dark:text-zinc-100 dark:hover:border-zinc-600 dark:focus:border-indigo-400 dark:focus:ring-indigo-400/40"
+                      className="h-9 w-full cursor-pointer appearance-none truncate rounded-lg border border-slate-200 bg-white py-[7px] pl-3 pr-9 text-sm leading-5 text-slate-900 transition-colors hover:border-slate-300 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 dark:border-zinc-700/80 dark:bg-zinc-950 dark:text-zinc-100 dark:hover:border-zinc-600 dark:focus:border-indigo-400 dark:focus:ring-indigo-400/40"
                     >
                       {DEMO_SCENES.map((scene) => (
                         <option

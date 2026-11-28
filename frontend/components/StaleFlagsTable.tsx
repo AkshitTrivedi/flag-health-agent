@@ -106,20 +106,20 @@ export function StaleFlagsTable({
                 return (
                   <tr
                     key={item.flag_name}
-                    className="flex flex-col gap-2.5 p-4 hover:bg-zinc-900/50 md:table-row md:p-0 md:align-top"
+                    className="flex flex-col gap-2.5 p-4 hover:bg-slate-50 dark:hover:bg-zinc-900/50 md:table-row md:p-0 md:align-top"
                   >
                     <td className="block md:table-cell md:min-w-[200px] md:max-w-[280px] md:px-3.5 md:py-3.5">
-                      <div className="break-words font-mono text-xs font-semibold text-white">
+                      <div className="break-words font-mono text-xs font-semibold text-slate-900 dark:text-white">
                         {item.flag_name}
                       </div>
-                      <p className="mt-1 text-xs leading-relaxed text-zinc-300">
+                      <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-zinc-300">
                         {item.reason}
                       </p>
                       <a
                         href={item.doc_url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mt-1.5 inline-flex items-center gap-1 text-xs text-indigo-300 underline-offset-4 hover:text-indigo-200 hover:underline"
+                        className="mt-1.5 inline-flex items-center gap-1 text-xs text-indigo-600 underline-offset-4 hover:text-indigo-500 hover:underline dark:text-indigo-300 dark:hover:text-indigo-200"
                       >
                         Flagsmith Docs
                         <ExternalLink className="h-3 w-3" />
@@ -127,21 +127,21 @@ export function StaleFlagsTable({
                     </td>
 
                     <td className="flex items-center justify-between gap-2 md:table-cell md:px-3 md:py-3.5 md:whitespace-nowrap">
-                      <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 md:hidden">
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 md:hidden">
                         Status
                       </span>
                       <Badge variant={STATUS_VARIANT[item.status]}>{item.status}</Badge>
                     </td>
 
-                    <td className="flex items-center justify-between gap-2 font-mono text-xs text-zinc-200 tabular-nums md:table-cell md:px-3 md:py-3.5 md:text-right md:whitespace-nowrap">
-                      <span className="font-sans text-[11px] font-semibold uppercase tracking-wider text-zinc-400 md:hidden">
+                    <td className="flex items-center justify-between gap-2 font-mono text-xs text-slate-700 dark:text-zinc-200 tabular-nums md:table-cell md:px-3 md:py-3.5 md:text-right md:whitespace-nowrap">
+                      <span className="font-sans text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 md:hidden">
                         Age
                       </span>
                       <span>{item.age_days}d</span>
                     </td>
 
-                    <td className="flex items-center justify-between gap-2 font-mono text-xs text-zinc-200 tabular-nums md:table-cell md:px-3 md:py-3.5 md:text-right md:whitespace-nowrap">
-                      <span className="font-sans text-[11px] font-semibold uppercase tracking-wider text-zinc-400 md:hidden">
+                    <td className="flex items-center justify-between gap-2 font-mono text-xs text-slate-700 dark:text-zinc-200 tabular-nums md:table-cell md:px-3 md:py-3.5 md:text-right md:whitespace-nowrap">
+                      <span className="font-sans text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 md:hidden">
                         Rollout
                       </span>
                       <span>{item.rollout_percentage}%</span>
@@ -149,10 +149,10 @@ export function StaleFlagsTable({
 
                     <td className="block md:table-cell md:max-w-[240px] md:px-3 md:py-3.5">
                       <div className="flex items-center justify-between gap-2 md:block">
-                        <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 md:hidden">
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 md:hidden">
                           Code Refs
                         </span>
-                        <div className="font-mono text-xs text-zinc-200 whitespace-nowrap">
+                        <div className="font-mono text-xs text-slate-700 dark:text-zinc-200 whitespace-nowrap">
                           {item.code_refs.length}{" "}
                           {item.code_refs.length === 1 ? "ref" : "refs"}
                         </div>
@@ -163,7 +163,7 @@ export function StaleFlagsTable({
                             <code
                               key={ref}
                               title={ref}
-                              className="block max-w-full rounded border border-zinc-700/80 bg-zinc-900 px-2 py-0.5 font-mono text-[11px] leading-snug text-zinc-300"
+                              className="block max-w-full rounded border border-slate-200 bg-slate-100 px-2 py-0.5 font-mono text-[11px] leading-snug text-slate-700 dark:border-zinc-700/80 dark:bg-zinc-900 dark:text-zinc-300"
                             >
                               {ref.replace(/\//g, "/\u200b")}
                             </code>
@@ -172,8 +172,8 @@ export function StaleFlagsTable({
                       )}
                     </td>
 
-                    <td className="flex items-center justify-between gap-2 border-t border-zinc-800/70 pt-2.5 md:table-cell md:border-t-0 md:px-3.5 md:py-3.5 md:pt-3.5 md:text-right md:whitespace-nowrap">
-                      <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 md:hidden">
+                    <td className="flex items-center justify-between gap-2 border-t border-slate-200 pt-2.5 dark:border-zinc-800/70 md:table-cell md:border-t-0 md:px-3.5 md:py-3.5 md:pt-3.5 md:text-right md:whitespace-nowrap">
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 md:hidden">
                         Action
                       </span>
                       {isProtected ? (
