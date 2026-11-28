@@ -6,5 +6,5 @@ export async function handleSignupSubmit(email: string): Promise<void> {
   }
 
   // Deliberate bug (C1): typo vs Flagsmith metric event "signup_completed".
-  await flagsmith.trackEvent("signup_complete", { value: 1 });
+  await flagsmith.trackEvent("signup_completed", { value: 1 });
 }
