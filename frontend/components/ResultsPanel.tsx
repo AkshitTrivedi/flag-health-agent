@@ -40,6 +40,7 @@ interface ResultsPanelProps {
   report: ResultsReport;
   explanation?: string;
   llmMeta?: LLMMeta;
+  auditedAt?: string;
   sourceMode?: SourceMode;
   approvalsById?: Record<string, ApprovalRecord>;
   onSelectAction?: (action: ProposedAction, approval?: ApprovalRecord) => void;
@@ -49,6 +50,7 @@ export function ResultsPanel({
   report,
   explanation,
   llmMeta,
+  auditedAt,
   sourceMode,
   approvalsById = {},
   onSelectAction,
@@ -132,7 +134,7 @@ export function ResultsPanel({
                 <Info className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-300" />
                 Results Interpretation
               </span>
-              <LLMMetaBadges meta={llmMeta} />
+              <LLMMetaBadges meta={llmMeta} auditedAt={auditedAt} />
             </div>
             {explanation && (
               <FormattedProse

@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  Clock,
   ExternalLink,
   Info,
   ShieldAlert,
@@ -37,7 +38,13 @@ export function SeverityBadge({ severity }: { severity: Severity }) {
   return <Badge variant={SEVERITY_VARIANT[severity]}>{severity}</Badge>;
 }
 
-export function LLMMetaBadges({ meta }: { meta?: LLMMeta }) {
+export function LLMMetaBadges({
+  meta,
+  auditedAt,
+}: {
+  meta?: LLMMeta;
+  auditedAt?: string;
+}) {
   if (!meta) return null;
 
   return (
@@ -46,6 +53,12 @@ export function LLMMetaBadges({ meta }: { meta?: LLMMeta }) {
         <Sparkles className="h-3 w-3" />
         {meta.provider}/{meta.model} · {meta.latency_ms}ms
       </Badge>
+      {auditedAt && (
+        <Badge variant="neutral">
+          <Clock className="h-3 w-3" />
+          {auditedAt}
+        </Badge>
+      )}
       {meta.fallback_used && <Badge variant="warning">Deterministic Fallback</Badge>}
       {meta.verified ? (
         <Badge variant="ok">Verified</Badge>
@@ -147,6 +160,7 @@ interface FindingsCardProps {
   report: PreLaunchReport;
   explanation?: string;
   llmMeta?: LLMMeta;
+  auditedAt?: string;
   sourceMode?: SourceMode;
   approvalsById?: Record<string, ApprovalRecord>;
   onSelectAction: (action: ProposedAction, approval?: ApprovalRecord) => void;
@@ -156,6 +170,7 @@ export function FindingsCard({
   report,
   explanation,
   llmMeta,
+  auditedAt,
   sourceMode,
   approvalsById = {},
   onSelectAction,
@@ -236,7 +251,7 @@ export function FindingsCard({
                 <Info className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-300" />
                 Agent Summary
               </span>
-              <LLMMetaBadges meta={llmMeta} />
+              <LLMMetaBadges meta={llmMeta} auditedAt={auditedAt} />
             </div>
             {explanation && (
               <FormattedProse

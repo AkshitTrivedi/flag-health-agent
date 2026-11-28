@@ -180,6 +180,7 @@ export default function Home() {
     typeof fetch === "function"
   );
   const [auditError, setAuditError] = useState<string | null>(null);
+  const [lastAuditedAt, setLastAuditedAt] = useState<string>("");
 
   const [approvalsById, setApprovalsById] = useState<Record<string, ApprovalRecord>>({});
   const [auditLog, setAuditLog] = useState<ApprovalRecord[]>([]);
@@ -209,6 +210,16 @@ export default function Home() {
 
   const applyAuditResult = useCallback(
     (result: AuditResult) => {
+      setLastAuditedAt(
+        new Intl.DateTimeFormat("en-US", {
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+        }).format(new Date())
+      );
       if (result.mode === "prelaunch") {
         setPrelaunchData(result.payload);
         mergeApprovals(result.payload.approvals);
@@ -590,6 +601,7 @@ export default function Home() {
                 report={prelaunchData.report}
                 explanation={prelaunchData.explanation}
                 llmMeta={prelaunchData.llm_meta}
+                auditedAt={lastAuditedAt}
                 sourceMode={prelaunchData.source_mode}
                 approvalsById={approvalsById}
                 onSelectAction={(action) => handleOpenApprove(action)}
@@ -610,6 +622,7 @@ export default function Home() {
                 report={resultsData.report}
                 explanation={resultsData.explanation}
                 llmMeta={resultsData.llm_meta}
+                auditedAt={lastAuditedAt}
                 sourceMode={resultsData.source_mode}
                 approvalsById={approvalsById}
                 onSelectAction={(action) => handleOpenApprove(action)}
@@ -630,6 +643,7 @@ export default function Home() {
                 report={staleData.report}
                 explanation={staleData.explanation}
                 llmMeta={staleData.llm_meta}
+                auditedAt={lastAuditedAt}
                 sourceMode={staleData.source_mode}
                 approvalsById={approvalsById}
                 onSelectAction={(action) => handleOpenApprove(action)}

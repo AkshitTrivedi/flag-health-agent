@@ -24,6 +24,7 @@ interface StaleFlagsTableProps {
   report: StaleFlagsReport;
   explanation?: string;
   llmMeta?: LLMMeta;
+  auditedAt?: string;
   sourceMode?: SourceMode;
   approvalsById?: Record<string, ApprovalRecord>;
   onSelectAction: (action: ProposedAction, approval?: ApprovalRecord) => void;
@@ -33,6 +34,7 @@ export function StaleFlagsTable({
   report,
   explanation,
   llmMeta,
+  auditedAt,
   sourceMode,
   approvalsById = {},
   onSelectAction,
@@ -69,7 +71,7 @@ export function StaleFlagsTable({
                 <Info className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-300" />
                 Cleanup Assessment
               </span>
-              <LLMMetaBadges meta={llmMeta} />
+              <LLMMetaBadges meta={llmMeta} auditedAt={auditedAt} />
             </div>
             {explanation && (
               <FormattedProse
