@@ -88,7 +88,7 @@ export function ResultsPanel({
       <CardHeader className="border-b border-zinc-700/80">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2.5">
               <BarChart3 className="h-4 w-4 text-indigo-300" />
               <CardTitle className="text-white">{report.experiment_name}</CardTitle>
               {sourceMode && (

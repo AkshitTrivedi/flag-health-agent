@@ -6,6 +6,7 @@ import {
   Activity,
   AlertTriangle,
   BarChart3,
+  ChevronDown,
   Flag,
   Play,
   Presentation,
@@ -439,7 +440,7 @@ export default function Home() {
       </header>
 
       <main className="mx-auto grid max-w-7xl gap-6 px-6 py-8 md:grid-cols-[250px_1fr]">
-        <aside className="flex flex-col gap-3">
+        <aside className="flex flex-col gap-3 md:sticky md:top-6 md:self-start">
           <p className="px-2 text-xs font-semibold uppercase tracking-wider text-zinc-400">
             Agent Lifecycle Tools
           </p>
@@ -472,41 +473,53 @@ export default function Home() {
 
         <section className="flex min-w-0 flex-col gap-5">
           <Card className="border-zinc-700/80">
-            <CardContent className="flex flex-wrap items-center justify-between gap-4 pt-5">
-              <div className="flex min-w-0 flex-1 flex-col gap-1">
-                <label
-                  htmlFor="scene-selector"
-                  className="text-xs font-semibold uppercase tracking-wider text-zinc-300"
-                >
-                  Demo Scene / Fixture Selector
-                </label>
-                <div className="flex flex-wrap items-center gap-3">
-                  <select
-                    id="scene-selector"
-                    value={selectedSceneId}
-                    onChange={(e) => handleSceneChange(e.target.value)}
-                    className="h-9 min-w-[260px] rounded-lg border border-zinc-700/80 bg-zinc-950 px-3 text-sm text-zinc-100 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-400/40"
-                  >
-                    {DEMO_SCENES.map((scene) => (
-                      <option key={scene.id} value={scene.id}>
-                        {scene.label}
-                      </option>
-                    ))}
-                  </select>
-                  <span className="text-xs text-zinc-300">
+            <CardContent className="flex flex-col gap-2.5 p-5">
+              <label
+                htmlFor="scene-selector"
+                className="text-xs font-semibold uppercase tracking-wider text-zinc-400"
+              >
+                Demo Scene / Fixture Selector
+              </label>
+
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+                  <div className="relative w-full shrink-0 sm:w-[272px]">
+                    <select
+                      id="scene-selector"
+                      value={selectedSceneId}
+                      onChange={(e) => handleSceneChange(e.target.value)}
+                      className="h-9 w-full cursor-pointer appearance-none rounded-lg border border-zinc-700/80 bg-zinc-950 py-[7px] pl-3 pr-9 text-sm leading-5 text-zinc-100 transition-colors hover:border-zinc-600 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-400/40"
+                    >
+                      {DEMO_SCENES.map((scene) => (
+                        <option
+                          key={scene.id}
+                          value={scene.id}
+                          className="bg-zinc-950 text-zinc-100"
+                        >
+                          {scene.label}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown
+                      aria-hidden="true"
+                      className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400"
+                    />
+                  </div>
+                  <span className="text-xs leading-snug text-zinc-300">
                     {currentSceneMeta.description}
                   </span>
                 </div>
-              </div>
 
-              <Button
-                type="button"
-                onClick={() => void runAudit(activeTool, selectedSceneId)}
-                disabled={auditLoading}
-              >
-                <Play className="h-3.5 w-3.5" />
-                {auditLoading ? "Running..." : "Run Audit"}
-              </Button>
+                <Button
+                  type="button"
+                  onClick={() => void runAudit(activeTool, selectedSceneId)}
+                  disabled={auditLoading}
+                  className="w-full shrink-0 sm:w-auto"
+                >
+                  <Play className="h-3.5 w-3.5" />
+                  {auditLoading ? "Running..." : "Run Audit"}
+                </Button>
+              </div>
             </CardContent>
           </Card>
 

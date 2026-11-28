@@ -41,7 +41,7 @@ export function StaleFlagsTable({
     <Card className="border-zinc-700/80">
       <CardHeader className="border-b border-zinc-700/80">
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2.5">
             <Trash2 className="h-4 w-4 text-indigo-300" />
             <CardTitle className="text-white">Stale Flag Inventory</CardTitle>
             {sourceMode && (
@@ -80,19 +80,19 @@ export function StaleFlagsTable({
           </div>
         )}
 
-        <div className="overflow-x-auto rounded-lg border border-zinc-700/80">
-          <table className="w-full table-auto border-collapse text-left text-sm">
-            <thead>
+        <div className="rounded-lg border border-zinc-700/80 md:overflow-x-auto">
+          <table className="block w-full text-left text-sm md:table md:table-auto md:border-collapse">
+            <thead className="hidden md:table-header-group">
               <tr className="border-b border-zinc-700/80 bg-zinc-950 text-xs font-semibold uppercase tracking-wider text-zinc-300">
-                <th className="px-3 py-3">Flag</th>
+                <th className="px-3.5 py-3">Flag</th>
                 <th className="px-3 py-3">Status</th>
-                <th className="px-3 py-3">Age</th>
-                <th className="px-3 py-3">Rollout</th>
+                <th className="px-3 py-3 text-right">Age</th>
+                <th className="px-3 py-3 text-right">Rollout</th>
                 <th className="px-3 py-3">Code Refs</th>
-                <th className="px-3 py-3 text-right">Action</th>
+                <th className="px-3.5 py-3 text-right">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-700/80 bg-zinc-950/40">
+            <tbody className="block divide-y divide-zinc-700/80 bg-zinc-950/40 md:table-row-group">
               {report.items.map((item) => {
                 const isProtected = item.status === "ACTIVE_EXPERIMENT";
                 const action = !isProtected ? item.proposed_action : null;
@@ -104,60 +104,88 @@ export function StaleFlagsTable({
                   approvalRecord && approvalRecord.status !== "pending";
 
                 return (
-                  <tr key={item.flag_name} className="align-top hover:bg-zinc-900/50">
-                    <td className="max-w-[240px] px-3 py-3.5">
-                      <div className="break-all font-mono text-xs font-semibold text-white">
+                  <tr
+                    key={item.flag_name}
+                    className="flex flex-col gap-2.5 p-4 hover:bg-zinc-900/50 md:table-row md:p-0 md:align-top"
+                  >
+                    <td className="block md:table-cell md:min-w-[200px] md:max-w-[280px] md:px-3.5 md:py-3.5">
+                      <div className="break-words font-mono text-xs font-semibold text-white">
                         {item.flag_name}
                       </div>
-                      <p className="mt-1 text-xs text-zinc-300">{item.reason}</p>
+                      <p className="mt-1 text-xs leading-relaxed text-zinc-300">
+                        {item.reason}
+                      </p>
                       <a
                         href={item.doc_url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mt-1 inline-flex items-center gap-1 text-xs text-indigo-300 underline-offset-4 hover:text-indigo-200 hover:underline"
+                        className="mt-1.5 inline-flex items-center gap-1 text-xs text-indigo-300 underline-offset-4 hover:text-indigo-200 hover:underline"
                       >
                         Flagsmith Docs
                         <ExternalLink className="h-3 w-3" />
                       </a>
                     </td>
-                    <td className="px-3 py-3.5 whitespace-nowrap">
+
+                    <td className="flex items-center justify-between gap-2 md:table-cell md:px-3 md:py-3.5 md:whitespace-nowrap">
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 md:hidden">
+                        Status
+                      </span>
                       <Badge variant={STATUS_VARIANT[item.status]}>{item.status}</Badge>
                     </td>
-                    <td className="px-3 py-3.5 font-mono text-xs text-zinc-200 whitespace-nowrap">
-                      {item.age_days}d
+
+                    <td className="flex items-center justify-between gap-2 font-mono text-xs text-zinc-200 tabular-nums md:table-cell md:px-3 md:py-3.5 md:text-right md:whitespace-nowrap">
+                      <span className="font-sans text-[11px] font-semibold uppercase tracking-wider text-zinc-400 md:hidden">
+                        Age
+                      </span>
+                      <span>{item.age_days}d</span>
                     </td>
-                    <td className="px-3 py-3.5 font-mono text-xs text-zinc-200 whitespace-nowrap">
-                      {item.rollout_percentage}%
+
+                    <td className="flex items-center justify-between gap-2 font-mono text-xs text-zinc-200 tabular-nums md:table-cell md:px-3 md:py-3.5 md:text-right md:whitespace-nowrap">
+                      <span className="font-sans text-[11px] font-semibold uppercase tracking-wider text-zinc-400 md:hidden">
+                        Rollout
+                      </span>
+                      <span>{item.rollout_percentage}%</span>
                     </td>
-                    <td className="max-w-[180px] px-3 py-3.5">
-                      <div className="font-mono text-xs text-zinc-200 whitespace-nowrap">
-                        {item.code_refs.length}{" "}
-                        {item.code_refs.length === 1 ? "ref" : "refs"}
+
+                    <td className="block md:table-cell md:max-w-[240px] md:px-3 md:py-3.5">
+                      <div className="flex items-center justify-between gap-2 md:block">
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 md:hidden">
+                          Code Refs
+                        </span>
+                        <div className="font-mono text-xs text-zinc-200 whitespace-nowrap">
+                          {item.code_refs.length}{" "}
+                          {item.code_refs.length === 1 ? "ref" : "refs"}
+                        </div>
                       </div>
                       {item.code_refs.length > 0 && (
-                        <div className="mt-1 flex flex-col gap-1">
+                        <div className="mt-1.5 flex flex-col gap-1">
                           {item.code_refs.slice(0, 2).map((ref) => (
                             <code
                               key={ref}
-                              className="break-all rounded border border-zinc-700/80 bg-zinc-900 px-1.5 py-0.5 font-mono text-[11px] text-zinc-300"
+                              title={ref}
+                              className="block max-w-full rounded border border-zinc-700/80 bg-zinc-900 px-2 py-0.5 font-mono text-[11px] leading-snug text-zinc-300"
                             >
-                              {ref}
+                              {ref.replace(/\//g, "/\u200b")}
                             </code>
                           ))}
                         </div>
                       )}
                     </td>
-                    <td className="px-3 py-3.5 text-right whitespace-nowrap">
+
+                    <td className="flex items-center justify-between gap-2 border-t border-zinc-800/70 pt-2.5 md:table-cell md:border-t-0 md:px-3.5 md:py-3.5 md:pt-3.5 md:text-right md:whitespace-nowrap">
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 md:hidden">
+                        Action
+                      </span>
                       {isProtected ? (
                         <Badge variant="info">
                           <Shield className="h-3 w-3" />
                           Protected
                         </Badge>
                       ) : action ? (
-                        <div className="inline-flex flex-col items-end gap-1.5">
+                        <div className="inline-flex flex-wrap items-center justify-end gap-1.5 md:flex-col md:items-end">
                           <Button
                             type="button"
-                            variant="approve"
+                            variant={hasRecordedStatus && !isApplied ? "secondary" : "approve"}
                             size="sm"
                             disabled={isApplied}
                             onClick={() => onSelectAction(action, approvalRecord)}

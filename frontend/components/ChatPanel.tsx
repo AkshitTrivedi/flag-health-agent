@@ -85,17 +85,19 @@ export function ChatPanel({ sceneId, onAgentResponse }: ChatPanelProps) {
       <CardHeader className="border-b border-zinc-700/80">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <MessageSquare className="h-4 w-4 text-indigo-300" />
+            <MessageSquare className="h-4 w-4 shrink-0 text-indigo-300" />
             <CardTitle className="text-white">Agent Investigation Chat</CardTitle>
           </div>
-          <Badge variant="info">Tool Router + Verifier</Badge>
+          <Badge variant="info" className="shrink-0">
+            Tool Router + Verifier
+          </Badge>
         </div>
         <p className="text-xs text-zinc-300">
           Ask in plain English; the agent routes to the right deterministic check and syncs the report view.
         </p>
       </CardHeader>
 
-      <CardContent className="flex flex-col gap-4 pt-4">
+      <CardContent className="flex flex-col gap-4 p-5">
         <div className="flex flex-wrap gap-2">
           {QUICK_PROMPTS.map((prompt) => (
             <Button
@@ -112,7 +114,7 @@ export function ChatPanel({ sceneId, onAgentResponse }: ChatPanelProps) {
           ))}
         </div>
 
-        <form onSubmit={handleSubmit} className="flex flex-col gap-2 sm:flex-row">
+        <form onSubmit={handleSubmit} className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <input
             type="text"
             value={input}
@@ -120,12 +122,12 @@ export function ChatPanel({ sceneId, onAgentResponse }: ChatPanelProps) {
             placeholder="Ask Flag Health Agent (e.g. Check signup-button-test before launch)..."
             aria-label="Ask Flag Health Agent"
             disabled={loading}
-            className="h-9 flex-1 rounded-lg border border-zinc-700/80 bg-zinc-950 px-3 text-sm text-zinc-100 placeholder:text-zinc-400 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-400/40"
+            className="h-9 w-full rounded-lg border border-zinc-700/80 bg-zinc-950 px-3 py-1.5 text-sm leading-5 text-zinc-100 placeholder:text-zinc-400 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-400/40 sm:flex-1"
           />
           <Button
             type="submit"
             disabled={loading || !input.trim()}
-            className="shrink-0"
+            className="w-full shrink-0 sm:w-auto"
           >
             <Send className="h-3.5 w-3.5" />
             {loading ? "Routing..." : "Ask Agent"}
@@ -149,11 +151,13 @@ export function ChatPanel({ sceneId, onAgentResponse }: ChatPanelProps) {
                 key={turn.id}
                 className="rounded-lg border border-zinc-700/80 bg-zinc-950/80 p-4"
               >
-                <p className="text-xs font-semibold text-zinc-400">
-                  You: <span className="text-zinc-200">{turn.question}</span>
-                </p>
+                <div className="border-b border-zinc-800/80 pb-2.5">
+                  <p className="text-xs font-semibold text-zinc-400">
+                    You: <span className="font-normal text-zinc-200">{turn.question}</span>
+                  </p>
+                </div>
 
-                <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                <div className="mt-3 flex flex-wrap items-center gap-2">
                   <Badge variant="info">
                     <Wrench className="h-3 w-3" />
                     {turn.response.tool_used}

@@ -17,3 +17,13 @@ body {
   color: var(--foreground);
   font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
 }
+
+select.appearance-none {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+select.appearance-none::picker-icon,
+select.appearance-none::-ms-expand {
+  display: none;
+}

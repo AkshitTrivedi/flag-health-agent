@@ -114,7 +114,7 @@ export function FindingRow({
             <p className="text-xs font-semibold text-zinc-100">{action.label}</p>
             <p className="text-xs text-zinc-300">{action.description}</p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {hasRecordedStatus && (
               <Badge variant={isApplied ? "ok" : "info"}>
                 {approvalRecord.status}
@@ -123,7 +123,7 @@ export function FindingRow({
             {onSelectAction && (
               <Button
                 type="button"
-                variant="approve"
+                variant={hasRecordedStatus && !isApplied ? "secondary" : "approve"}
                 size="sm"
                 disabled={isApplied}
                 onClick={() => onSelectAction(action, approvalRecord)}
@@ -167,7 +167,7 @@ export function FindingsCard({
       <CardHeader className="border-b border-zinc-700/80">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2.5">
               <CardTitle className="text-white">
                 Pre-launch Check: {report.experiment_name}
               </CardTitle>

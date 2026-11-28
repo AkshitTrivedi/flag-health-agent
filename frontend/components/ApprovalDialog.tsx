@@ -1,7 +1,14 @@
 "use client";
 
 import { useEffect } from "react";
-import { AlertCircle, CheckCircle2, History, ShieldCheck, X } from "lucide-react";
+import {
+  AlertCircle,
+  CheckCircle2,
+  History,
+  ShieldAlert,
+  ShieldCheck,
+  X,
+} from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -24,6 +31,41 @@ function formatFallbackDiff(action: ProposedAction): string {
     `# Action: ${action.action_type}`,
     JSON.stringify(action.payload, null, 2),
   ].join("\n");
+}
+
+function getDiffLineTone(line: string): string {
+  if (line.startsWith("--- ") || line.startsWith("+++ ") || line.startsWith("@@")) {
+    return "text-zinc-400";
+  }
+  if (line.startsWith("+")) {
+    return "bg-emerald-500/15 text-emerald-200";
+  }
+  if (line.startsWith("-")) {
+    return "bg-rose-500/15 text-rose-200";
+  }
+  if (line.startsWith("#")) {
+    return "text-indigo-300";
+  }
+  return "text-zinc-200";
+}
+
+function formatAuditTimestamp(iso: string): string {
+  const parsed = Date.parse(iso);
+  if (Number.isNaN(parsed)) return iso;
+  const datePart = new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(parsed);
+  const timePart = new Intl.DateTimeFormat("en-GB", {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false,
+    timeZone: "UTC",
+  }).format(parsed);
+  return `${datePart} · ${timePart} UTC`;
 }
 
 export function ApprovalDialog({
@@ -105,16 +147,36 @@ export function ApprovalDialog({
             <p className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-zinc-400">
               Diff Preview
             </p>
-            <pre className="max-h-60 overflow-auto rounded-lg border border-zinc-700/80 bg-zinc-950 p-3 font-mono text-xs leading-relaxed text-zinc-200">
-              {diffPreview}
+            <pre className="max-h-60 overflow-auto rounded-lg border border-zinc-700/80 bg-zinc-950 p-2.5 font-mono text-xs leading-relaxed">
+              {diffPreview.split("\n").map((line, idx) => (
+                <div
+                  key={`${idx}-${line.slice(0, 20)}`}
+                  className={`rounded px-1.5 py-0.5 ${getDiffLineTone(line)}`}
+                >
+                  {line || " "}
+                </div>
+              ))}
             </pre>
           </div>
 
-          <p className="text-xs text-zinc-300">
-            {dryRun
-              ? "Dry-Run Safety is ON: approving simulates and logs the patch without mutating files or Flagsmith."
-              : "Live Patch Mode is ON: approving applies this remediation and records a permanent audit entry."}
-          </p>
+          <div
+            className={`flex items-start gap-2 rounded-lg border px-3 py-2.5 text-xs ${
+              dryRun
+                ? "border-indigo-500/40 bg-indigo-500/10 text-indigo-200"
+                : "border-amber-500/40 bg-amber-500/10 text-amber-200"
+            }`}
+          >
+            {dryRun ? (
+              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-indigo-300" />
+            ) : (
+              <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
+            )}
+            <span>
+              {dryRun
+                ? "Dry-Run Safety is ON: approving simulates and logs the patch without mutating files or Flagsmith."
+                : "Live Patch Mode is ON: approving applies this remediation and records a permanent audit entry."}
+            </span>
+          </div>
 
           {error && (
             <div
@@ -162,12 +224,12 @@ export function ApprovalAuditLog({ entries }: { entries: ApprovalRecord[] }) {
                 Action & Approval Audit Log
               </CardTitle>
             </div>
-            <Badge variant="neutral">
+            <Badge variant="neutral" className="shrink-0">
               {entries.length} {entries.length === 1 ? "entry" : "entries"}
             </Badge>
           </div>
         </CardHeader>
-        <CardContent className="pt-4">
+        <CardContent className="p-5">
           {entries.length === 0 ? (
             <p className="text-sm text-zinc-300">
               No human approvals recorded yet. Review a finding above and click Approve to preview or apply a remediation.
@@ -202,12 +264,16 @@ export function ApprovalAuditLog({ entries }: { entries: ApprovalRecord[] }) {
                           {entry.status}
                         </Badge>
                       </div>
-                      <time className="font-mono text-xs text-zinc-300">
-                        {timestamp}
+                      <time
+                        dateTime={timestamp}
+                        title={timestamp}
+                        className="font-mono text-xs text-zinc-300"
+                      >
+                        {formatAuditTimestamp(timestamp)}
                       </time>
                     </div>
                     <p className="mt-1.5 whitespace-pre-line text-xs leading-relaxed text-zinc-200">
-                      {entry.audit_message}
+                      {entry.audit_message.replace(/^\[[^\]]+\]\s*/, "")}
                     </p>
                     <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-zinc-400">
                       <span>Target:</span>

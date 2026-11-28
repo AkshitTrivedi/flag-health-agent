@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import {
+  AlertTriangle,
   ArrowLeft,
   ArrowRight,
   BarChart3,
@@ -13,6 +14,7 @@ import {
   Minimize2,
   Play,
   SearchCheck,
+  ShieldAlert,
   Sparkles,
   Trash2,
 } from "lucide-react";
@@ -136,10 +138,10 @@ export function PresentationDeck() {
                 The model explains. Code decides. A human acts.
               </div>
               <div className="mt-6 flex flex-wrap gap-2 text-xs text-zinc-300">
-                <Badge variant="neutral">Pre-launch Checks (C1–C8)</Badge>
-                <Badge variant="neutral">Bayesian Results & SRM (R1–R5)</Badge>
+                <Badge variant="neutral">Pre-launch (C1–C8)</Badge>
+                <Badge variant="neutral">Bayesian &amp; SRM (R1–R5)</Badge>
                 <Badge variant="neutral">Stale Flag Finder</Badge>
-                <Badge variant="ok">Human [Approve] Required</Badge>
+                <Badge variant="ok">Human [Approve] Gate</Badge>
               </div>
             </div>
 
@@ -290,9 +292,11 @@ export function PresentationDeck() {
 
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-5 py-4 text-sm text-emerald-100">
               <span>
-                <strong>Hallucination Verifier + Human Gate:</strong> Every model summary is checked against <code>evidence.files</code>, <code>evidence.numbers</code>, and auto-launch bans before display.
+                <strong>Hallucination Verifier + Human Gate:</strong> Every model summary is validated against <code>evidence.files</code>, <code>evidence.numbers</code>, and auto-launch bans.
               </span>
-              <Badge variant="ok">Zero Unverified Claims</Badge>
+              <Badge variant="ok" className="shrink-0">
+                Zero Unverified Claims
+              </Badge>
             </div>
           </section>
         )}
@@ -373,13 +377,25 @@ export function PresentationDeck() {
               </div>
 
               <div className="rounded-xl border border-zinc-700/80 bg-zinc-900/75 p-5">
-                <Badge variant="info">4 Working Providers (3/3)</Badge>
+                <Badge variant="info">4 Benchmarked Providers</Badge>
                 <h3 className="mt-3 text-lg font-semibold text-white">Benchmarked Free Router</h3>
-                <ul className="mt-3 space-y-2 text-sm text-zinc-300">
-                  <li>• <code>nvidia/nemotron-3.5-lightning</code> (761ms)</li>
-                  <li>• <code>groq/qwen3.8-27b</code> (1,164ms primary)</li>
-                  <li>• <code>openrouter/nemotron-3.5:free</code> (1,407ms)</li>
-                  <li>• <code>gemini-3.1-flash-lite</code> (1,604ms)</li>
+                <ul className="mt-3 space-y-2 text-xs text-zinc-300">
+                  <li className="flex items-center justify-between gap-2">
+                    <span className="truncate">• <code>nvidia/nemotron-3.5-lightning</code></span>
+                    <span className="shrink-0 font-mono text-zinc-400">761ms</span>
+                  </li>
+                  <li className="flex items-center justify-between gap-2">
+                    <span className="truncate">• <code>groq/qwen3.8-27b</code></span>
+                    <span className="shrink-0 font-mono text-zinc-400">1,164ms</span>
+                  </li>
+                  <li className="flex items-center justify-between gap-2">
+                    <span className="truncate">• <code>openrouter/nemotron-3.5:free</code></span>
+                    <span className="shrink-0 font-mono text-zinc-400">1,407ms</span>
+                  </li>
+                  <li className="flex items-center justify-between gap-2">
+                    <span className="truncate">• <code>gemini-3.1-flash-lite</code></span>
+                    <span className="shrink-0 font-mono text-zinc-400">1,604ms</span>
+                  </li>
                 </ul>
               </div>
 
@@ -451,13 +467,13 @@ export function PresentationDeck() {
             <h2 className="mt-2 text-3xl font-bold tracking-tight text-white sm:text-5xl">
               Now let&apos;s run the <span className="text-emerald-400">Live App</span>
             </h2>
-            <p className="mt-3 max-w-2xl text-base text-zinc-300">
-              Four distinct scenes demonstrating adaptive diagnosis, statistical protection, and human-in-the-loop safety:
+            <p className="mt-3 max-w-3xl text-base text-zinc-300">
+              Four replay scenes covering pre-launch blockers, statistical guardrails, stale flags, and chat:
             </p>
 
             <div className="mt-6 grid gap-3 md:grid-cols-2">
               <div className="flex items-start gap-3 rounded-xl border border-zinc-700/80 bg-zinc-900/75 p-4">
-                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-rose-300" />
+                <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-rose-300" />
                 <div>
                   <p className="font-semibold text-white">1. Scene 1 (broken-signup) → [Approve]</p>
                   <p className="text-sm text-zinc-300">Catch 3 silent blockers + preview diff + record dry-run audit log.</p>
@@ -471,7 +487,7 @@ export function PresentationDeck() {
                 </div>
               </div>
               <div className="flex items-start gap-3 rounded-xl border border-zinc-700/80 bg-zinc-900/75 p-4">
-                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-amber-300" />
+                <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-300" />
                 <div>
                   <p className="font-semibold text-white">3. Scene 4a &amp; 4b (DO_NOT_SHIP &amp; INVALID_SRM)</p>
                   <p className="text-sm text-zinc-300">Block inconclusive lifts and catch 820:380 sample ratio mismatch.</p>
@@ -489,7 +505,7 @@ export function PresentationDeck() {
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <Link
                 href="/"
-                className="inline-flex h-11 items-center gap-2 rounded-lg bg-emerald-600 px-6 text-sm font-semibold text-white shadow-lg transition-colors hover:bg-emerald-500"
+                className="inline-flex h-11 items-center gap-2 rounded-lg bg-emerald-500 px-6 text-sm font-semibold text-zinc-950 shadow-lg transition-colors hover:bg-emerald-400"
               >
                 <Play className="h-4 w-4" />
                 Open Live Demo

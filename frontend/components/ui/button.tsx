@@ -12,7 +12,7 @@ const buttonVariants = cva(
         outline: "border border-zinc-700 bg-transparent text-zinc-200 hover:bg-zinc-800/70",
         ghost: "text-zinc-300 hover:bg-zinc-800/70 hover:text-white",
         destructive: "bg-rose-600 text-white hover:bg-rose-500",
-        approve: "bg-emerald-600 text-white hover:bg-emerald-500 shadow-sm",
+        approve: "bg-emerald-500 text-zinc-950 font-semibold hover:bg-emerald-400 shadow-sm",
       },
       size: {
         default: "h-9 px-4 py-2",
