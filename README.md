@@ -34,6 +34,7 @@ An AI agent for [Flagsmith Experimentation](https://docs.flagsmith.com/experimen
    - `C3`: Exposure identity matches conversion identity
    - `C4`: Hypothesis specifies change, target metric, magnitude, and timeframe
    - `C5`: All multivariate options have non-empty keys
+   - `C6`: Reserved for custom multi-arm rollout allocation checks
    - `C7`: `sum` / `mean` metrics send numeric values in `trackEvent`
    - `C8`: SDK initialized with `enableEvents: true` / `enable_events=True`
 2. **Tool 2 — Post-launch Results Reader (`R1–R5`)** (`backend/checks/results.py`):

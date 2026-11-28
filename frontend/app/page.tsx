@@ -183,7 +183,24 @@ export default function Home() {
   const [lastAuditedAt, setLastAuditedAt] = useState<string>("");
 
   const [approvalsById, setApprovalsById] = useState<Record<string, ApprovalRecord>>({});
-  const [auditLog, setAuditLog] = useState<ApprovalRecord[]>([]);
+  const [auditLog, setAuditLog] = useState<ApprovalRecord[]>(() => {
+    if (typeof window === "undefined") return [];
+    try {
+      const raw = window.localStorage.getItem("flag-health-audit-log");
+      return raw ? (JSON.parse(raw) as ApprovalRecord[]) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      window.localStorage.setItem("flag-health-audit-log", JSON.stringify(auditLog));
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [auditLog]);
 
   const [pendingAction, setPendingAction] = useState<ProposedAction | null>(null);
   const [dialogOpen, setDialogOpen] = useState<boolean>(false);
@@ -663,7 +680,10 @@ export default function Home() {
             onAgentResponse={handleAgentResponse}
           />
 
-          <ApprovalAuditLog entries={auditLog} />
+          <ApprovalAuditLog
+            entries={auditLog}
+            onClear={() => setAuditLog([])}
+          />
         </section>
       </main>
 

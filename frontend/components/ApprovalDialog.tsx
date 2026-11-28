@@ -213,7 +213,13 @@ export function ApprovalDialog({
   );
 }
 
-export function ApprovalAuditLog({ entries }: { entries: ApprovalRecord[] }) {
+export function ApprovalAuditLog({
+  entries,
+  onClear,
+}: {
+  entries: ApprovalRecord[];
+  onClear?: () => void;
+}) {
   return (
     <section aria-labelledby="audit-log-heading">
       <Card>
@@ -225,9 +231,22 @@ export function ApprovalAuditLog({ entries }: { entries: ApprovalRecord[] }) {
                 Action & Approval Audit Log
               </CardTitle>
             </div>
-            <Badge variant="neutral" className="shrink-0">
-              {entries.length} {entries.length === 1 ? "entry" : "entries"}
-            </Badge>
+            <div className="flex items-center gap-2">
+              {entries.length > 0 && onClear && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={onClear}
+                  className="h-7 px-2 text-xs text-slate-500 dark:text-zinc-400"
+                >
+                  Clear Log
+                </Button>
+              )}
+              <Badge variant="neutral" className="shrink-0">
+                {entries.length} {entries.length === 1 ? "entry" : "entries"}
+              </Badge>
+            </div>
           </div>
         </CardHeader>
         <CardContent className="p-5">

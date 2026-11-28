@@ -61,7 +61,12 @@ export function LLMMetaBadges({
       )}
       {meta.fallback_used && <Badge variant="warning">Deterministic Fallback</Badge>}
       {meta.verified ? (
-        <Badge variant="ok">Verified</Badge>
+        <Badge
+          variant="ok"
+          title="File references verified · Numerical claims verified · Auto-launch claims blocked"
+        >
+          Verified
+        </Badge>
       ) : (
         <Badge variant="warning">
           Unverified ({meta.mismatches.length}{" "}
