@@ -38,12 +38,12 @@ export function StaleFlagsTable({
   onSelectAction,
 }: StaleFlagsTableProps) {
   return (
-    <Card className="border-zinc-700/80">
-      <CardHeader className="border-b border-zinc-700/80">
+    <Card>
+      <CardHeader className="border-b border-slate-200 dark:border-zinc-800">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5">
-            <Trash2 className="h-4 w-4 text-indigo-300" />
-            <CardTitle className="text-white">Stale Flag Inventory</CardTitle>
+            <Trash2 className="h-4 w-4 text-indigo-600 dark:text-indigo-300" />
+            <CardTitle className="text-slate-900 dark:text-white">Stale Flag Inventory</CardTitle>
             {sourceMode && (
               <Badge variant={sourceMode === "flagsmith_live" ? "ok" : "neutral"}>
                 {sourceMode === "flagsmith_live" ? "Flagsmith Live" : "Fixture Replay"}
@@ -61,12 +61,12 @@ export function StaleFlagsTable({
         </div>
       </CardHeader>
 
-      <CardContent className="flex flex-col gap-4 pt-5">
+      <CardContent className="flex flex-col gap-4 p-5">
         {(explanation || llmMeta) && (
-          <div className="rounded-lg border border-zinc-700/80 bg-zinc-950/75 p-4">
+          <div className="rounded-lg border border-slate-200 bg-slate-50/75 p-4 dark:border-zinc-800 dark:bg-zinc-950/75">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-zinc-300">
-                <Info className="h-3.5 w-3.5 text-indigo-300" />
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300">
+                <Info className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-300" />
                 Cleanup Assessment
               </span>
               <LLMMetaBadges meta={llmMeta} />
@@ -74,16 +74,16 @@ export function StaleFlagsTable({
             {explanation && (
               <FormattedProse
                 text={explanation}
-                className="mt-2 text-sm leading-relaxed text-zinc-200"
+                className="mt-2 text-sm leading-relaxed text-slate-700 dark:text-zinc-200"
               />
             )}
           </div>
         )}
 
-        <div className="rounded-lg border border-zinc-700/80 md:overflow-x-auto">
+        <div className="rounded-lg border border-slate-200 dark:border-zinc-800 md:overflow-x-auto">
           <table className="block w-full text-left text-sm md:table md:table-auto md:border-collapse">
             <thead className="hidden md:table-header-group">
-              <tr className="border-b border-zinc-700/80 bg-zinc-950 text-xs font-semibold uppercase tracking-wider text-zinc-300">
+              <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300">
                 <th className="px-3.5 py-3">Flag</th>
                 <th className="px-3 py-3">Status</th>
                 <th className="px-3 py-3 text-right">Age</th>
@@ -92,7 +92,7 @@ export function StaleFlagsTable({
                 <th className="px-3.5 py-3 text-right">Action</th>
               </tr>
             </thead>
-            <tbody className="block divide-y divide-zinc-700/80 bg-zinc-950/40 md:table-row-group">
+            <tbody className="block divide-y divide-slate-200 bg-white dark:divide-zinc-800 dark:bg-zinc-950/40 md:table-row-group">
               {report.items.map((item) => {
                 const isProtected = item.status === "ACTIVE_EXPERIMENT";
                 const action = !isProtected ? item.proposed_action : null;

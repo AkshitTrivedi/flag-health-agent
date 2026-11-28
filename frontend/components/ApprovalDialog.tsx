@@ -215,12 +215,12 @@ export function ApprovalDialog({
 export function ApprovalAuditLog({ entries }: { entries: ApprovalRecord[] }) {
   return (
     <section aria-labelledby="audit-log-heading">
-      <Card className="border-zinc-700/80">
-        <CardHeader className="border-b border-zinc-700/80">
+      <Card>
+        <CardHeader className="border-b border-slate-200 dark:border-zinc-800">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <History className="h-4 w-4 text-indigo-300" />
-              <CardTitle id="audit-log-heading" className="text-white">
+              <History className="h-4 w-4 text-indigo-600 dark:text-indigo-300" />
+              <CardTitle id="audit-log-heading" className="text-slate-900 dark:text-white">
                 Action & Approval Audit Log
               </CardTitle>
             </div>
@@ -231,7 +231,7 @@ export function ApprovalAuditLog({ entries }: { entries: ApprovalRecord[] }) {
         </CardHeader>
         <CardContent className="p-5">
           {entries.length === 0 ? (
-            <p className="text-sm text-zinc-300">
+            <p className="text-sm text-slate-500 dark:text-zinc-300">
               No human approvals recorded yet. Review a finding above and click Approve to preview or apply a remediation.
             </p>
           ) : (
@@ -242,12 +242,12 @@ export function ApprovalAuditLog({ entries }: { entries: ApprovalRecord[] }) {
                 return (
                   <div
                     key={`${entry.action_id}-${timestamp}-${index}`}
-                    className="rounded-lg border border-zinc-700/80 bg-zinc-950/80 p-3.5"
+                    className="rounded-lg border border-slate-200 bg-slate-50/75 p-3.5 dark:border-zinc-700/80 dark:bg-zinc-950/80"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-2">
-                        <CheckCircle2 className="h-4 w-4 text-emerald-300" />
-                        <span className="text-sm font-semibold text-white">
+                        <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-300" />
+                        <span className="text-sm font-semibold text-slate-900 dark:text-white">
                           {entry.action.label}
                         </span>
                         <Badge
@@ -267,17 +267,17 @@ export function ApprovalAuditLog({ entries }: { entries: ApprovalRecord[] }) {
                       <time
                         dateTime={timestamp}
                         title={timestamp}
-                        className="font-mono text-xs text-zinc-300"
+                        className="font-mono text-xs text-slate-500 dark:text-zinc-300"
                       >
                         {formatAuditTimestamp(timestamp)}
                       </time>
                     </div>
-                    <p className="mt-1.5 whitespace-pre-line text-xs leading-relaxed text-zinc-200">
+                    <p className="mt-1.5 whitespace-pre-line text-xs leading-relaxed text-slate-700 dark:text-zinc-200">
                       {entry.audit_message.replace(/^\[[^\]]+\]\s*/, "")}
                     </p>
-                    <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-zinc-400">
+                    <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-zinc-400">
                       <span>Target:</span>
-                      <code className="rounded border border-zinc-700/80 bg-zinc-900 px-1.5 py-0.5 font-mono text-zinc-200">
+                      <code className="rounded border border-slate-200 bg-white px-1.5 py-0.5 font-mono text-slate-800 dark:border-zinc-700/80 dark:bg-zinc-900 dark:text-zinc-200">
                         {entry.action.target}
                       </code>
                       <span>·</span>

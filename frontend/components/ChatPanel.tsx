@@ -81,18 +81,18 @@ export function ChatPanel({ sceneId, onAgentResponse }: ChatPanelProps) {
   }
 
   return (
-    <Card className="border-zinc-700/80">
-      <CardHeader className="border-b border-zinc-700/80">
+    <Card>
+      <CardHeader className="border-b border-slate-200 dark:border-zinc-800">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <MessageSquare className="h-4 w-4 shrink-0 text-indigo-300" />
-            <CardTitle className="text-white">Agent Investigation Chat</CardTitle>
+            <MessageSquare className="h-4 w-4 shrink-0 text-indigo-600 dark:text-indigo-300" />
+            <CardTitle className="text-slate-900 dark:text-white">Agent Investigation Chat</CardTitle>
           </div>
           <Badge variant="info" className="shrink-0">
             Tool Router + Verifier
           </Badge>
         </div>
-        <p className="text-xs text-zinc-300">
+        <p className="text-xs text-slate-500 dark:text-zinc-300">
           Ask in plain English; the agent routes to the right deterministic check and syncs the report view.
         </p>
       </CardHeader>
@@ -107,7 +107,6 @@ export function ChatPanel({ sceneId, onAgentResponse }: ChatPanelProps) {
               size="sm"
               disabled={loading}
               onClick={() => void submitQuestion(prompt)}
-              className="border-zinc-700/80 text-zinc-200"
             >
               {prompt}
             </Button>
@@ -122,7 +121,7 @@ export function ChatPanel({ sceneId, onAgentResponse }: ChatPanelProps) {
             placeholder="Ask Flag Health Agent (e.g. Check signup-button-test before launch)..."
             aria-label="Ask Flag Health Agent"
             disabled={loading}
-            className="h-9 w-full rounded-lg border border-zinc-700/80 bg-zinc-950 px-3 py-1.5 text-sm leading-5 text-zinc-100 placeholder:text-zinc-400 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-400/40 sm:flex-1"
+            className="h-9 w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm leading-5 text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 dark:border-zinc-700/80 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-400 dark:focus:border-indigo-400 dark:focus:ring-indigo-400/40 sm:flex-1"
           />
           <Button
             type="submit"
@@ -149,11 +148,11 @@ export function ChatPanel({ sceneId, onAgentResponse }: ChatPanelProps) {
             {turns.map((turn) => (
               <div
                 key={turn.id}
-                className="rounded-lg border border-zinc-700/80 bg-zinc-950/80 p-4"
+                className="rounded-lg border border-slate-200 bg-slate-50/75 p-4 dark:border-zinc-700/80 dark:bg-zinc-950/80"
               >
-                <div className="border-b border-zinc-800/80 pb-2.5">
-                  <p className="text-xs font-semibold text-zinc-400">
-                    You: <span className="font-normal text-zinc-200">{turn.question}</span>
+                <div className="border-b border-slate-200 pb-2.5 dark:border-zinc-800/80">
+                  <p className="text-xs font-semibold text-slate-500 dark:text-zinc-400">
+                    You: <span className="font-normal text-slate-900 dark:text-zinc-200">{turn.question}</span>
                   </p>
                 </div>
 
@@ -165,8 +164,8 @@ export function ChatPanel({ sceneId, onAgentResponse }: ChatPanelProps) {
                   <LLMMetaBadges meta={turn.response.llm_meta} />
                 </div>
 
-                <div className="mt-2.5 flex items-start gap-2 text-sm text-zinc-200">
-                  <Bot className="mt-0.5 h-4 w-4 shrink-0 text-indigo-300" />
+                <div className="mt-2.5 flex items-start gap-2 text-sm text-slate-700 dark:text-zinc-200">
+                  <Bot className="mt-0.5 h-4 w-4 shrink-0 text-indigo-600 dark:text-indigo-300" />
                   <FormattedProse
                     text={turn.response.answer}
                     className="leading-relaxed"

@@ -8,11 +8,13 @@ import {
   BarChart3,
   ChevronDown,
   Flag,
+  Moon,
   Play,
   Presentation,
   SearchCheck,
   ShieldAlert,
   ShieldCheck,
+  Sun,
   Trash2,
 } from "lucide-react";
 import { ApprovalAuditLog, ApprovalDialog } from "@/components/ApprovalDialog";
@@ -20,7 +22,6 @@ import { ChatPanel } from "@/components/ChatPanel";
 import { FindingsCard } from "@/components/FindingsCard";
 import { ResultsPanel } from "@/components/ResultsPanel";
 import { StaleFlagsTable } from "@/components/StaleFlagsTable";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -138,6 +139,28 @@ export default function Home() {
   const [activeTool, setActiveTool] = useState<ToolMode>("prelaunch");
   const [selectedSceneId, setSelectedSceneId] = useState<string>("broken-signup");
   const [dryRun, setDryRun] = useState<boolean>(true);
+  const [theme, setTheme] = useState<"light" | "dark">(() => {
+    if (typeof window === "undefined") return "light";
+    return window.localStorage.getItem("flag-health-theme") === "dark"
+      ? "dark"
+      : "light";
+  });
+
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    document.documentElement.classList.toggle("dark", theme === "dark");
+  }, [theme]);
+
+  function toggleTheme() {
+    const next = theme === "dark" ? "light" : "dark";
+    setTheme(next);
+    if (typeof window !== "undefined") {
+      window.localStorage.setItem("flag-health-theme", next);
+    }
+    if (typeof document !== "undefined") {
+      document.documentElement.classList.toggle("dark", next === "dark");
+    }
+  }
 
   const [health, setHealth] = useState<HealthPayload | null>(null);
   const [healthState, setHealthState] = useState<"checking" | "online" | "offline">(
@@ -368,47 +391,62 @@ export default function Home() {
     DEMO_SCENES.find((s) => s.id === selectedSceneId) ?? DEMO_SCENES[0];
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100">
-      <header className="border-b border-zinc-700/80 bg-zinc-950/95 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-4">
+    <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-zinc-950 dark:text-zinc-100">
+      <header className="border-b border-slate-200 bg-white/95 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/95">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-3.5">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-indigo-500/40 bg-indigo-500/15 text-indigo-300">
-              <Flag className="h-5 w-5" />
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-indigo-200 bg-indigo-50 text-indigo-600 dark:border-indigo-500/40 dark:bg-indigo-500/15 dark:text-indigo-300">
+              <Flag className="h-4 w-4" />
             </div>
             <div>
-              <h1 className="text-lg font-semibold tracking-tight text-white">
+              <h1 className="text-base font-semibold tracking-tight text-slate-900 dark:text-white">
                 Flag Health Agent
               </h1>
-              <p className="text-xs text-zinc-300">
+              <p className="text-xs text-slate-500 dark:text-zinc-400">
                 The model explains. Code decides. A human acts.
               </p>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <Badge
-              variant={
-                healthState === "online"
-                  ? "ok"
+            <div className="hidden items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs text-slate-600 lg:inline-flex dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">
+              <Activity
+                className={`h-3.5 w-3.5 ${
+                  healthState === "online"
+                    ? "text-emerald-600 dark:text-emerald-400"
+                    : healthState === "offline"
+                      ? "text-amber-500"
+                      : "text-slate-400"
+                }`}
+              />
+              <span>
+                {healthState === "online"
+                  ? `API Online (Python ${health?.python_version ?? "3.13"})`
                   : healthState === "offline"
-                    ? "warning"
-                    : "neutral"
-              }
-            >
-              <Activity className="h-3.5 w-3.5" />
-              {healthState === "online"
-                ? `API Online (Python ${health?.python_version ?? "3.13"})`
-                : healthState === "offline"
-                  ? "API Offline"
-                  : "Checking API..."}
-            </Badge>
+                    ? "API Offline"
+                    : "Checking API..."}
+              </span>
+              <span className="text-slate-300 dark:text-zinc-700">·</span>
+              <span>
+                {health?.dependencies?.flagsmith_configured
+                  ? "Flagsmith Connected"
+                  : "Flagsmith Fixture Mode"}
+              </span>
+            </div>
 
-            <Badge variant={health?.dependencies?.flagsmith_configured ? "ok" : "neutral"}>
-              <ShieldCheck className="h-3.5 w-3.5" />
-              {health?.dependencies?.flagsmith_configured
-                ? "Flagsmith Connected"
-                : "Flagsmith Fixture Mode"}
-            </Badge>
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 dark:border-zinc-700/80 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+            >
+              {theme === "dark" ? (
+                <Sun className="h-3.5 w-3.5 text-amber-300" />
+              ) : (
+                <Moon className="h-3.5 w-3.5 text-slate-600" />
+              )}
+              {theme === "dark" ? "Light" : "Dark"}
+            </button>
 
             <button
               type="button"
@@ -416,8 +454,8 @@ export default function Home() {
               aria-pressed={dryRun}
               className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 ${
                 dryRun
-                  ? "border-indigo-500/50 bg-indigo-500/15 text-indigo-200 hover:bg-indigo-500/25"
-                  : "border-amber-500/50 bg-amber-500/15 text-amber-200 hover:bg-amber-500/25"
+                  ? "border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 dark:border-indigo-500/50 dark:bg-indigo-500/15 dark:text-indigo-200 dark:hover:bg-indigo-500/25"
+                  : "border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 dark:border-amber-500/50 dark:bg-amber-500/15 dark:text-amber-200 dark:hover:bg-amber-500/25"
               }`}
             >
               {dryRun ? (
@@ -430,21 +468,21 @@ export default function Home() {
 
             <Link
               href="/presentation"
-              className="inline-flex items-center gap-1.5 rounded-full border border-zinc-700/80 bg-zinc-900 px-3 py-1 text-xs font-semibold text-zinc-200 transition-colors hover:border-indigo-400/60 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+              className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-700 transition-colors hover:border-indigo-300 hover:text-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 dark:border-zinc-700/80 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-indigo-400/60 dark:hover:text-white"
             >
-              <Presentation className="h-3.5 w-3.5 text-indigo-300" />
+              <Presentation className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-300" />
               Presentation
             </Link>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto grid max-w-7xl gap-6 px-6 py-8 md:grid-cols-[250px_1fr]">
+      <main className="mx-auto grid max-w-7xl gap-6 px-6 py-7 md:grid-cols-[240px_1fr]">
         <aside className="flex flex-col gap-3 md:sticky md:top-6 md:self-start">
-          <p className="px-2 text-xs font-semibold uppercase tracking-wider text-zinc-400">
+          <p className="px-2 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
             Agent Lifecycle Tools
           </p>
-          <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-1">
             {TOOL_TABS.map((tab) => {
               const Icon = tab.icon;
               const selected = tab.id === activeTool;
@@ -454,7 +492,7 @@ export default function Home() {
                   type="button"
                   variant={selected ? "default" : "ghost"}
                   onClick={() => handleSelectTool(tab.id)}
-                  className="h-auto justify-start px-3 py-2.5 text-left"
+                  className="h-auto justify-start px-3 py-2 text-left"
                 >
                   <Icon className="h-4 w-4 shrink-0" />
                   <span>{tab.label}</span>
@@ -463,20 +501,20 @@ export default function Home() {
             })}
           </div>
 
-          <div className="mt-2 rounded-xl border border-zinc-700/80 bg-zinc-900/75 p-4 text-xs text-zinc-300">
-            <p className="font-semibold text-white">Human-in-the-Loop Guard</p>
-            <p className="mt-1.5 leading-relaxed text-zinc-300">
-              {currentTool.subtitle}. The agent never auto-starts experiments or modifies code without an explicit Approve click.
+          <div className="mt-1 rounded-xl border border-slate-200 bg-white p-3.5 text-xs text-slate-600 dark:border-zinc-800 dark:bg-zinc-900/75 dark:text-zinc-300">
+            <p className="font-semibold text-slate-900 dark:text-white">Human-in-the-Loop Guard</p>
+            <p className="mt-1 leading-relaxed">
+              {currentTool.subtitle}. Never auto-starts tests or modifies code without Approve.
             </p>
           </div>
         </aside>
 
         <section className="flex min-w-0 flex-col gap-5">
-          <Card className="border-zinc-700/80">
+          <Card>
             <CardContent className="flex flex-col gap-2.5 p-5">
               <label
                 htmlFor="scene-selector"
-                className="text-xs font-semibold uppercase tracking-wider text-zinc-400"
+                className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400"
               >
                 Demo Scene / Fixture Selector
               </label>
@@ -488,13 +526,13 @@ export default function Home() {
                       id="scene-selector"
                       value={selectedSceneId}
                       onChange={(e) => handleSceneChange(e.target.value)}
-                      className="h-9 w-full cursor-pointer appearance-none rounded-lg border border-zinc-700/80 bg-zinc-950 py-[7px] pl-3 pr-9 text-sm leading-5 text-zinc-100 transition-colors hover:border-zinc-600 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-400/40"
+                      className="h-9 w-full cursor-pointer appearance-none rounded-lg border border-slate-200 bg-white py-[7px] pl-3 pr-9 text-sm leading-5 text-slate-900 transition-colors hover:border-slate-300 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 dark:border-zinc-700/80 dark:bg-zinc-950 dark:text-zinc-100 dark:hover:border-zinc-600 dark:focus:border-indigo-400 dark:focus:ring-indigo-400/40"
                     >
                       {DEMO_SCENES.map((scene) => (
                         <option
                           key={scene.id}
                           value={scene.id}
-                          className="bg-zinc-950 text-zinc-100"
+                          className="bg-white text-slate-900 dark:bg-zinc-950 dark:text-zinc-100"
                         >
                           {scene.label}
                         </option>
@@ -502,10 +540,10 @@ export default function Home() {
                     </select>
                     <ChevronDown
                       aria-hidden="true"
-                      className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400"
+                      className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-zinc-400"
                     />
                   </div>
-                  <span className="text-xs leading-snug text-zinc-300">
+                  <span className="text-xs leading-snug text-slate-600 dark:text-zinc-300">
                     {currentSceneMeta.description}
                   </span>
                 </div>
