@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import {
   AlertCircle,
   CheckCircle2,
+  ExternalLink,
   History,
   ShieldAlert,
   ShieldCheck,
@@ -282,6 +283,20 @@ export function ApprovalAuditLog({ entries }: { entries: ApprovalRecord[] }) {
                       </code>
                       <span>·</span>
                       <span>{entry.dry_run ? "Dry-Run" : "Live Patch"}</span>
+                      {entry.pr_url && (
+                        <>
+                          <span>·</span>
+                          <a
+                            href={entry.pr_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 font-medium text-indigo-600 underline-offset-4 hover:underline dark:text-indigo-300"
+                          >
+                            View Pull Request
+                            <ExternalLink className="h-3 w-3" />
+                          </a>
+                        </>
+                      )}
                     </div>
                   </div>
                 );

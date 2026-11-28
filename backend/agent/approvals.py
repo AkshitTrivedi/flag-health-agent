@@ -48,6 +48,7 @@ class ApprovalRecord(BaseModel):
     diff_preview: str
     audit_message: str = ""
     executed: bool = False
+    pr_url: str | None = None
 
 
 def _utc_now_iso() -> str:
@@ -415,6 +416,32 @@ class ApprovalStore:
             workspace_root=workspace_root,
             flagsmith_client=flagsmith_client,
         )
+        pr_url: str | None = None
+        if action.action_type in {"replace_event_name", "add_exposure_call", "enable_events"}:
+            import os
+
+            from agent.github_pr import GitHubPRError, create_fix_pull_request
+
+            gh_token = os.getenv("GITHUB_TOKEN", "").strip()
+            gh_repo = os.getenv("GITHUB_REPO", "").strip()
+            if gh_token and gh_repo and workspace_root is not None:
+                target_file = (workspace_root / action.target).resolve()
+                if target_file.is_file():
+                    try:
+                        repo_root = Path(__file__).resolve().parents[2]
+                        rel_path = target_file.relative_to(repo_root).as_posix()
+                        pr_url = await create_fix_pull_request(
+                            token=gh_token,
+                            repo=gh_repo,
+                            file_path=rel_path,
+                            new_content=target_file.read_text(encoding="utf-8"),
+                            title=f"fix(flag-health): {action.label}",
+                            body=f"Human-approved fix via Flag Health Agent.\n\n{detail}",
+                        )
+                        detail = f"{detail} | PR opened: {pr_url}"
+                    except (GitHubPRError, ValueError):
+                        pass
+
         ts = _utc_now_iso()
         updated = record.model_copy(
             update={
@@ -422,6 +449,7 @@ class ApprovalStore:
                 "dry_run": False,
                 "decided_at": ts,
                 "executed": True,
+                "pr_url": pr_url,
                 "audit_message": _append_audit(
                     record.audit_message,
                     f"[{ts}] APPLIED '{action.label}': {detail}",

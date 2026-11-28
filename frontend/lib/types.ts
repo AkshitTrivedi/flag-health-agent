@@ -78,6 +78,7 @@ export interface ApprovalRecord {
   diff_preview: string;
   audit_message: string;
   executed: boolean;
+  pr_url?: string | null;
 }
 
 export interface LLMMeta {
