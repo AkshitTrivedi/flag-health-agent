@@ -610,4 +610,7 @@ async def approve_action(
 def reject_action(action_id: str, req: RejectRequest | None = None) -> ApprovalRecord:
     if _APPROVAL_STORE.get(action_id) is None and not _lazy_rehydrate_action(action_id):
         raise HTTPException(status_code=404, detail=f"Unknown action_id: {action_id}")
-    return _APPROVAL_STORE.reject(action_id, reason=req.reason if req else "")
+    try:
+        return _APPROVAL_STORE.reject(action_id, reason=req.reason if req else "")
+    except ValueError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc

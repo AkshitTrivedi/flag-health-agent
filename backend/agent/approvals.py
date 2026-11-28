@@ -450,8 +450,8 @@ class ApprovalStore:
                             body=f"Human-approved fix via Flag Health Agent.\n\n{detail}",
                         )
                         detail = f"{detail} | PR opened: {pr_url}"
-                    except (GitHubPRError, ValueError):
-                        pass
+                    except (GitHubPRError, ValueError) as exc:
+                        detail = f"{detail} | PR creation failed: {exc}"
 
         ts = _utc_now_iso()
         updated = record.model_copy(
