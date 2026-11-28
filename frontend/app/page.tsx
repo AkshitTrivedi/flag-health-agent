@@ -552,7 +552,7 @@ export default function Home() {
                       onChange={(e) => handleSceneChange(e.target.value)}
                       className="h-9 w-full cursor-pointer appearance-none truncate rounded-lg border border-slate-200 bg-white py-[7px] pl-3 pr-9 text-sm leading-5 text-slate-900 transition-colors hover:border-slate-300 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 dark:border-zinc-700/80 dark:bg-zinc-950 dark:text-zinc-100 dark:hover:border-zinc-600 dark:focus:border-indigo-400 dark:focus:ring-indigo-400/40"
                     >
-                      {DEMO_SCENES.map((scene) => (
+                      {DEMO_SCENES.filter((scene) => scene.toolMode === activeTool).map((scene) => (
                         <option
                           key={scene.id}
                           value={scene.id}

@@ -460,7 +460,9 @@ class ApprovalStore:
             return "Recorded hypothesis update locally (no Flagsmith client/IDs provided)."
 
         if kind == "archive_flag":
-            project_id = payload.get("project_id")
+            import os
+
+            project_id = payload.get("project_id") or os.getenv("FLAGSMITH_PROJECT_ID")
             feature_id = payload.get("feature_id")
             if (
                 flagsmith_client is not None
