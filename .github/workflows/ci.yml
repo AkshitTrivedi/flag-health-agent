@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend:
+    name: Backend (Pytest & Ruff)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.13"
+      - name: Install backend dependencies
+        run: uv sync --python 3.13
+      - name: Run Ruff linter
+        run: uv run ruff check .
+      - name: Run Pytest suite
+        run: uv run pytest -v
+
+  frontend:
+    name: Frontend (Vitest, ESLint & Build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install frontend dependencies
+        run: npm ci
+      - name: Run Vitest suite
+        run: npm test
+      - name: Run ESLint
+        run: npm run lint
+      - name: Run production build
+        run: npm run build
