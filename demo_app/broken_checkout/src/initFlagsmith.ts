@@ -6,7 +6,7 @@ export async function initCheckoutFlagsmith(userId: string): Promise<void> {
 
   await flagsmith.init({
     environmentID,
-    enableEvents: false,
+    enableEvents: true,
   });
 
   await flagsmith.identify(userId);
