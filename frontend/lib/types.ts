@@ -208,4 +208,10 @@ export const DEMO_SCENES: DemoSceneOption[] = [
     toolMode: "stale",
     description: "100%-rolled-out & unreferenced flags vs protected active tests",
   },
+  {
+    id: "live-flagsmith-stale",
+    label: "Live: Flagsmith Project #56885",
+    toolMode: "stale",
+    description: "Fetches real flags directly from your live Flagsmith Cloud project",
+  },
 ];

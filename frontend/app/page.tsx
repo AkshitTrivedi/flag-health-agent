@@ -123,7 +123,10 @@ async function executeAudit(
   }
   const payload = await postJson<StaleResponse>(
     "/svc/api/stale",
-    { scene_id: sceneId },
+    {
+      scene_id: sceneId,
+      use_live_flagsmith: sceneId === "live-flagsmith-stale",
+    },
     signal
   );
   return { mode: "stale", payload };
