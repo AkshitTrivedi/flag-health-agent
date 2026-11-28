@@ -523,6 +523,9 @@ def evaluate_experiment_results(
     findings: list[Finding] = [r1_finding, r2_finding, r3_finding, r4_finding]
 
     if days_running < _MIN_DAYS_RUNNING:
+        if verdict == ResultsVerdict.SHIP:
+            verdict = ResultsVerdict.DO_NOT_SHIP
+            safe_to_ship = False
         findings.append(
             Finding(
                 check_id="R5",
@@ -695,7 +698,7 @@ def evaluate_from_flagsmith_payload(
         direction = str(
             metric_data.get("direction") or matched_exp_metric.get("direction") or "increase"
         ).lower()
-        lower_is_better = direction == "decrease"
+        lower_is_better = direction in {"decrease", "down", "lower", "reduce"}
 
     alloc_shares: dict[str, float] = {}
     raw_expected_shares = experiment_payload.get("expected_shares")

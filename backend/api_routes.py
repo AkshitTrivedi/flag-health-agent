@@ -563,20 +563,25 @@ def list_approvals() -> dict[str, list[ApprovalRecord]]:
 async def approve_action(
     action_id: str, req: ApproveRequest | None = None
 ) -> ApprovalRecord:
-    try:
-        FlagsmithClient.assert_action_allowed(action_id)
-    except PermissionError as exc:
-        raise HTTPException(status_code=403, detail=str(exc)) from exc
-
     if _APPROVAL_STORE.get(action_id) is None and not _lazy_rehydrate_action(action_id):
         raise HTTPException(status_code=404, detail=f"Unknown action_id: {action_id}")
+
+    record = _APPROVAL_STORE.get(action_id)
+    assert record is not None
+    try:
+        FlagsmithClient.assert_action_allowed(record.action.action_type)
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
 
     dry_run = (
         req.dry_run
         if req is not None and req.dry_run is not None
         else _default_dry_run()
     )
-    if os.getenv("VERCEL", "").strip():
+    if os.getenv("VERCEL", "").strip() or (
+        _default_dry_run()
+        and os.getenv("ALLOW_LIVE_PATCH", "").strip().lower() not in {"1", "true", "yes"}
+    ):
         dry_run = True
 
     fs_client = _build_flagsmith_client()
