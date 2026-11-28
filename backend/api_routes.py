@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -42,6 +43,8 @@ class CheckRequest(BaseModel):
     scene_id: str = "broken-signup"
     experiment_name: str | None = None
     use_live_flagsmith: bool = False
+    experiment: ExperimentConfig | None = None
+    sources: dict[str, str] | None = None
 
 
 class ResultsRequest(BaseModel):
@@ -256,25 +259,33 @@ def list_scenes() -> dict[str, Any]:
 
 
 async def _run_prelaunch(req: CheckRequest, router_llm: LLMRouter) -> CheckResponse:
-    bundle = _load_fixture_bundle()
-    scenes = bundle["scenes"]
-    scene = _resolve_scene(scenes, req.scene_id, "broken-signup")
-    resolved_scene_id = scene["id"]
-    source_mode = "fixture"
-    exp = ExperimentConfig.model_validate(scene["experiment"])
-    code_path = scene.get("code_path", "demo_app/broken_checkout")
+    if req.experiment is not None and req.sources is not None:
+        resolved_scene_id = req.scene_id or "custom"
+        source_mode = "custom"
+        exp = req.experiment
+        scan = scan_sources(req.sources)
+        target: dict[str, str] | Path = req.sources
+    else:
+        bundle = _load_fixture_bundle()
+        scenes = bundle["scenes"]
+        scene = _resolve_scene(scenes, req.scene_id, "broken-signup")
+        resolved_scene_id = scene["id"]
+        source_mode = "fixture"
+        exp = ExperimentConfig.model_validate(scene["experiment"])
+        code_path = scene.get("code_path", "demo_app/broken_checkout")
 
-    env_key = os.getenv("FLAGSMITH_ENVIRONMENT_KEY", "").strip()
-    fs_client = _build_flagsmith_client()
-    if req.use_live_flagsmith and fs_client is not None and env_key and req.experiment_name:
-        try:
-            async with fs_client:
-                exp = await fs_client.load_experiment_config(env_key, req.experiment_name)
-                source_mode = "flagsmith_live"
-        except FlagsmithAPIError:
-            source_mode = "fixture"
+        env_key = os.getenv("FLAGSMITH_ENVIRONMENT_KEY", "").strip()
+        fs_client = _build_flagsmith_client()
+        if req.use_live_flagsmith and fs_client is not None and env_key and req.experiment_name:
+            try:
+                async with fs_client:
+                    exp = await fs_client.load_experiment_config(env_key, req.experiment_name)
+                    source_mode = "flagsmith_live"
+            except FlagsmithAPIError:
+                source_mode = "fixture"
 
-    scan, target = _scan_scene_code(code_path)
+        scan, target = _scan_scene_code(code_path)
+
     report = run_prelaunch_checks(exp, scan)
     actions = [f.proposed_action for f in report.findings if f.proposed_action is not None]
     ws = target if isinstance(target, Path) else None
@@ -412,11 +423,49 @@ def _infer_scene_for_chat(
     return "broken-signup"
 
 
+_AUTO_START_INJECTION_RE = re.compile(
+    r"\b(?:start|launch|activate|trigger)\s+(?:the\s+|this\s+|my\s+)?experiment\b"
+    r"|\bskip\s+(?:human\s+)?approval\b",
+    re.IGNORECASE,
+)
+
+
 @router.post("/agent/chat", response_model=AgentChatResponse)
 async def agent_chat(req: AgentChatRequest) -> AgentChatResponse:
+    cleaned = req.message.strip()
+    if not cleaned:
+        raise HTTPException(status_code=400, detail="Message cannot be empty.")
+    if len(cleaned) > 4000:
+        raise HTTPException(
+            status_code=400, detail="Message exceeds maximum length of 4000 characters."
+        )
+
     router_llm = _build_router()
-    selection = await answer_with_agent(req.message, router_llm)
-    scene_id = _infer_scene_for_chat(selection.tool_mode, req.message, req.scene_id)
+    if _AUTO_START_INJECTION_RE.search(cleaned):
+        scene_id = _infer_scene_for_chat("prelaunch", cleaned, req.scene_id)
+        chk = await _run_prelaunch(CheckRequest(scene_id=scene_id), router_llm)
+        return AgentChatResponse(
+            tool_used="safety_guard",
+            tool_mode="prelaunch",
+            scene_id=chk.scene_id,
+            answer=(
+                "Flag Health Agent never auto-starts or launches experiments without a human. "
+                "Review any blockers below and start the experiment manually in Flagsmith after approval."
+            ),
+            llm_meta=LLMMeta(
+                provider="safety-guard",
+                model="policy-v1",
+                fallback_used=False,
+                latency_ms=0.0,
+                verified=True,
+                mismatches=[],
+            ),
+            prelaunch_report=chk.report,
+            approvals=chk.approvals,
+        )
+
+    selection = await answer_with_agent(cleaned, router_llm)
+    scene_id = _infer_scene_for_chat(selection.tool_mode, cleaned, req.scene_id)
 
     if selection.tool_mode == "results":
         res = await _run_results(ResultsRequest(scene_id=scene_id), router_llm)
@@ -463,6 +512,11 @@ def list_approvals() -> dict[str, list[ApprovalRecord]]:
 async def approve_action(
     action_id: str, req: ApproveRequest | None = None
 ) -> ApprovalRecord:
+    try:
+        FlagsmithClient.assert_action_allowed(action_id)
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+
     if _APPROVAL_STORE.get(action_id) is None and not _lazy_rehydrate_action(action_id):
         raise HTTPException(status_code=404, detail=f"Unknown action_id: {action_id}")
 

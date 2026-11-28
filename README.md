@@ -2,6 +2,8 @@
 
 > **The model explains. Code decides. A human acts.**
 
+**Live Demo:** `https://flag-health-agent.vercel.app` · **Repo:** `https://github.com/AkshitTrivedi/flag-health-agent`
+
 An AI agent for [Flagsmith Experimentation](https://docs.flagsmith.com/experimentation) that audits feature flags and A/B experiments across their full lifecycle — **Pre-launch checks (`C1–C8`)**, **Post-launch Bayesian results (`R1–R5` & SRM)**, and **Stale/dead flag cleanup** — with grounded explanations and strict human-in-the-loop `[Approve]` gates.
 
 *Built for Toggle Wars (WeMakeDevs × Flagsmith), Track 02: AI Agents and Feature Flags.*
@@ -57,6 +59,22 @@ All providers fail over cleanly in priority order with per-provider timeout enfo
 
 ---
 
+## Time-Saved Benchmark (`backend/scripts/benchmark_time_saved.py`)
+
+Measured across 10 deterministic rule runs + 1 live LLM-verified end-to-end pass per scene (`6/6` scenes passed verification with `groq/qwen/qwen3.8-27b`):
+
+| Scene | Deterministic Rules (Median) | Live End-to-End (LLM + Verifier) | Est. Manual Audit | Verifier |
+|---|---|---|---|---|
+| `broken-signup` | `6.73 ms` | `2,701 ms` | `~10 min` | `verified=True` |
+| `identity-drift` | `4.32 ms` | `1,052 ms` | `~10 min` | `verified=True` |
+| `clean-ready` | `5.54 ms` | `1,302 ms` | `~8 min` | `verified=True` |
+| `results-inconclusive` | `0.25 ms` | `1,084 ms` | `~8 min` | `verified=True` |
+| `results-srm` | `0.19 ms` | `1,115 ms` | `~8 min` | `verified=True` |
+| `stale-flags` | `33.56 ms` | `944 ms` | `~12 min` | `verified=True` |
+| **Total (All 6 Audits)** | **`50.59 ms`** | **`8.20 s`** | **`~56 min`** | **6/6 PASS** |
+
+---
+
 ## Quick Local Setup (5 Commands, Works With or Without API Keys)
 
 **Prerequisites:** Python `3.13` + `uv`, Node.js `>= 20`.
@@ -77,7 +95,7 @@ cd frontend; npm install; npm run dev
 
 ### Run Verification Suites
 ```powershell
-# Backend tests (95 pytest specs) & ruff linter
+# Backend tests (100 pytest specs) & ruff linter
 cd backend; .venv\Scripts\python.exe -m pytest -v; .venv\Scripts\python.exe -m ruff check .
 
 # Frontend Vitest suite (10 specs), ESLint, Production build, and Playwright E2E
@@ -87,6 +105,8 @@ cd frontend; npm test; npm run lint; npm run build; npm run test:e2e
 ---
 
 ## Honest Limitations
+
+Full engineering boundaries are documented in [`LIMITATIONS.md`](LIMITATIONS.md):
 
 1. **Static Code Scanning Bounds:** `backend/scanner/code_scanner.py` uses Python's `ast` module and comment-stripped JS/TS regexes; dynamic computed event names (e.g., `trackEvent(eventVar)`) cannot be statically matched without runtime instrumentation.
 2. **Ephemeral Serverless Filesystems:** Live disk patching (`dry_run=false`) works on local checkouts inside `workspace_root`; hosted deployments (e.g., Vercel serverless functions) force `APPROVE_DRY_RUN=true` so demo viewers can safely preview diffs and audit logs without mutating deployed read-only artifacts.
